@@ -713,6 +713,11 @@
        so the mission and clear cards open over the full screen
        instead — story, rainbow bar and button all in view */
     .mission,.ending{position:fixed;inset:0;z-index:40;padding:12px}
+    /* the sweets scene opens from the clear card, so on a phone it
+       must sit above that now-fixed card (z-index:40) or the card
+       covers the whole scene and the button looks dead; it stays
+       inside the stage, under the map (50) and gacha (70) */
+    .sweetsOverlay{z-index:41}
     .missionCard{width:min(94vw,430px);max-height:94dvh}
     .ending .card{max-height:94dvh}
     .speech{max-width:68%}
@@ -4602,6 +4607,11 @@ function showSweets(){
   if(CH+1<CHAPTER_DATA.length)
     sweetsNextBtn.textContent='第'+(CH+2)+'章へ'+CHAPTER_DATA[CH+1].icon;
   sweetsBiteKey={};
+  /* the scene replaces the clear card (its buttons lead onward:
+     next chapter, again, map), so put the card away rather than
+     leaving it over the scene — on phones the card is fixed
+     full-screen and would hide the sweets entirely */
+  endingEl.classList.remove('show');
   sweetsOverlay.classList.add('show');
   syncHintBtn();
   playNeeded(true);

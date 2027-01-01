@@ -67,18 +67,23 @@
     box-shadow:0 6px 18px rgba(150,80,110,.28);
     font-size:14.5px;font-weight:900;color:#8a3558;letter-spacing:.01em;
   }
-  /* the coach finger is a DOM element, not canvas text: emoji
-     drawn into the canvas came out missing on some phones */
+  /* the coach hand is a DOM element, not canvas text: emoji
+     drawn into the canvas came out missing on some phones, and
+     a plain 👆 never looked like Coco anyway. It is her own
+     round cream paw — one chubby toe pointing, pink heart pad
+     and toe beans, pink knit cuff at the wrist — tapping
+     softly toward the ring, squashing a little as it lands */
   .coachFinger{
     position:absolute;z-index:7;display:none;pointer-events:none;
-    font-size:44px;line-height:1;transform:translate(-50%,-50%);
-    filter:drop-shadow(0 3px 4px rgba(120,60,95,.45));
+    width:60px;height:60px;line-height:0;transform:translate(-50%,-50%);
+    filter:drop-shadow(0 3px 4px rgba(120,60,95,.4));
     animation:coachFingerTap .9s ease-in-out infinite;
   }
+  .coachFinger svg{display:block;width:100%;height:100%}
   .coachFinger.show{display:block}
   @keyframes coachFingerTap{
-    0%,100%{transform:translate(-50%,-38%) rotate(-8deg)}
-    50%{transform:translate(-50%,-68%) rotate(5deg)}
+    0%,100%{transform:translate(-50%,-36%) rotate(-7deg) scale(1.04,.94)}
+    50%{transform:translate(-50%,-68%) rotate(4deg) scale(.97,1.05)}
   }
   @media (prefers-reduced-motion: reduce){ .coachFinger{animation:none} }
   .taskHud{
@@ -222,7 +227,8 @@
   /* a conversation is tap-to-continue: the finger and the pulsing
      reply say so, for a player who never read that anywhere */
   .speech.dialogue .speechInner::before{
-    content:"👆";position:absolute;right:2px;bottom:-16px;font-size:24px;
+    content:"";position:absolute;right:0;bottom:-20px;width:34px;height:34px;
+    background:url("data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20stroke%3D%22%23a9745a%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M40%2054%20L40%2023%20Q40%208%2050%208%20Q60%208%2060%2023%20L60%2054%20Z%22%20fill%3D%22%23fff3e2%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2220%22%20rx%3D%226%22%20ry%3D%228%22%20fill%3D%22%23f9b8cf%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2248%22%20r%3D%2212%22%20fill%3D%22%23fff3e2%22%2F%3E%3Ccircle%20cx%3D%2273%22%20cy%3D%2248%22%20r%3D%2212%22%20fill%3D%22%23fff3e2%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2264%22%20rx%3D%2231%22%20ry%3D%2227%22%20fill%3D%22%23fff3e2%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2248%22%20r%3D%224.5%22%20fill%3D%22%23f9b8cf%22%2F%3E%3Ccircle%20cx%3D%2273%22%20cy%3D%2248%22%20r%3D%224.5%22%20fill%3D%22%23f9b8cf%22%2F%3E%3Cellipse%20cx%3D%2233%22%20cy%3D%2267%22%20rx%3D%226%22%20ry%3D%223.5%22%20fill%3D%22%23ffc4d6%22%20opacity%3D%22.85%22%2F%3E%3Cellipse%20cx%3D%2267%22%20cy%3D%2267%22%20rx%3D%226%22%20ry%3D%223.5%22%20fill%3D%22%23ffc4d6%22%20opacity%3D%22.85%22%2F%3E%3Cpath%20d%3D%22M50%2079%20C38%2069%2036%2058%2043%2055%20C47%2053%2050%2056%2050%2059%20C50%2056%2053%2053%2057%2055%20C64%2058%2062%2069%2050%2079%20Z%22%20fill%3D%22%23f78fb8%22%2F%3E%3Cpath%20d%3D%22M27%2087%20Q50%2079%2073%2087%20L75%20100%20L25%20100%20Z%22%20fill%3D%22%23f6a8c6%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2293%22%20r%3D%222.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2295%22%20r%3D%222.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2292%22%20r%3D%222.6%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22none%22%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2220%22%20rx%3D%226%22%20ry%3D%228%22%20fill%3D%22%23f9b8cf%22%2F%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2248%22%20r%3D%224.5%22%20fill%3D%22%23f9b8cf%22%2F%3E%3Ccircle%20cx%3D%2273%22%20cy%3D%2248%22%20r%3D%224.5%22%20fill%3D%22%23f9b8cf%22%2F%3E%3Cellipse%20cx%3D%2233%22%20cy%3D%2267%22%20rx%3D%226%22%20ry%3D%223.5%22%20fill%3D%22%23ffc4d6%22%20opacity%3D%22.85%22%2F%3E%3Cellipse%20cx%3D%2267%22%20cy%3D%2267%22%20rx%3D%226%22%20ry%3D%223.5%22%20fill%3D%22%23ffc4d6%22%20opacity%3D%22.85%22%2F%3E%3Cpath%20d%3D%22M50%2079%20C38%2069%2036%2058%2043%2055%20C47%2053%2050%2056%2050%2059%20C50%2056%2053%2053%2057%2055%20C64%2058%2062%2069%2050%2079%20Z%22%20fill%3D%22%23f78fb8%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2293%22%20r%3D%222.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2295%22%20r%3D%222.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2292%22%20r%3D%222.6%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/contain no-repeat;
     animation:coachTap 1s ease-in-out infinite;pointer-events:none;
     filter:drop-shadow(0 2px 3px rgba(120,70,100,.35));
   }
@@ -323,6 +329,7 @@
     box-shadow:inset 0 0 0 2px #f6bcd4,0 4px 10px rgba(150,80,110,.18);
   }
   .missionHow .cap{font-size:11.5px;font-weight:900;color:#8a5a76;line-height:1.3}
+  .missionHow .pawIcon{width:28px;height:28px;flex:none}
   .missionHow .arrow{align-self:center;font-size:19px;font-weight:900;color:#e86a9c;padding-bottom:16px}
   .missionFoot{margin:0 0 10px;font-size:12.5px;font-weight:750;line-height:1.55;color:#8a5a76}
   .missionCard .btn-auto{padding:10px 28px;font-size:16px}
@@ -438,6 +445,35 @@
   .chapRow .cstat{font-size:11.5px;font-weight:800;color:#c2437c;white-space:nowrap}
   .chapRow.locked .cstat{color:#9a8a9c}
   .chapterMap .foot{text-align:center;margin-top:10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  /* the reward sweets book inside the map: every cleared
+     chapter's sweet stays here to revisit any time, without
+     replaying the chapter; a chapter not cleared yet shows
+     only a lock, never the sweet itself */
+  .sweetsBook{margin-top:14px;text-align:left}
+  .sweetsBook h3{margin:0 0 2px;font-size:16px;text-align:center;color:#8a3558}
+  .sweetsBookNote{margin:0 0 8px;font-size:12.5px;font-weight:750;line-height:1.5;color:#9a5a76;text-align:center}
+  #sweetsList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  #sweetsList .sweetRow:last-child{grid-column:1/-1}
+  .sweetRow{
+    display:flex;align-items:center;gap:8px;width:100%;min-height:52px;
+    padding:7px 9px;border-radius:14px;text-align:left;font-family:inherit;
+    background:linear-gradient(180deg,#fff5f8,#ffe9f1);color:#7a2f4e;
+    box-shadow:inset 0 0 0 1.5px rgba(232,106,156,.45);
+  }
+  button.sweetRow:hover{background:linear-gradient(180deg,#ffeef5,#ffdce9);box-shadow:inset 0 0 0 2px rgba(209,78,132,.6)}
+  .sweetRow .sicon{font-size:26px;line-height:1;flex:none}
+  .sweetRow .sname{font-weight:900;flex:1 1 auto;min-width:0;line-height:1.3;font-size:13px}
+  .sweetRow .sname small{display:block;font-weight:700;color:#b06a88;font-size:11px;line-height:1.35}
+  .sweetRow .sstat{font-size:11.5px;font-weight:900;color:#d14e84;white-space:nowrap}
+  .sweetRow.locked{background:#f4f0f6;color:#9a8a9c;box-shadow:inset 0 0 0 1.5px rgba(170,155,180,.35);cursor:default}
+  .sweetRow.locked .sname small{color:#a99bb2}
+  .sweetRow.locked .sstat{color:#9a8a9c}
+  .sweetRow:disabled{opacity:1}
+  .btn-sweets{
+    background:linear-gradient(180deg,#ffc2d8,#f78fb8);color:#7a1f45;
+    box-shadow:0 8px 22px rgba(232,106,156,.4);
+  }
+  .btn-sweets:hover{box-shadow:0 10px 26px rgba(232,106,156,.5)}
   .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
   .flash.go{animation:flashGo .7s ease}
   @keyframes flashGo{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}
@@ -704,6 +740,7 @@
     .missionGoal{font-size:14px;padding:6px 8px;margin-bottom:7px}
     .missionHow{margin-bottom:6px}
     .missionHow .pic{width:40px;height:40px;font-size:17px}
+    .missionHow .pawIcon{width:20px;height:20px}
     .missionHow .cap{font-size:10.5px}
     .missionList{gap:4px;margin-bottom:7px}
     .missionList li{font-size:12px;line-height:1.4}
@@ -744,7 +781,7 @@
     <div class="badgeHud" id="badgeHud" aria-label="虹のバッジ"></div>
     <div class="taskHud" id="taskHud" aria-label="門を開けるお題"></div>
     <div class="objectiveHud" id="objectiveHud" aria-label="今の目標">👆 友達をタップしてね</div>
-    <div class="coachFinger" id="coachFinger" aria-hidden="true">👆</div>
+    <div class="coachFinger" id="coachFinger" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g stroke="#a9745a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M40 54 L40 23 Q40 8 50 8 Q60 8 60 23 L60 54 Z" fill="#fff3e2"/><ellipse cx="50" cy="20" rx="6" ry="8" fill="#f9b8cf"/><circle cx="27" cy="48" r="12" fill="#fff3e2"/><circle cx="73" cy="48" r="12" fill="#fff3e2"/><ellipse cx="50" cy="64" rx="31" ry="27" fill="#fff3e2"/><circle cx="27" cy="48" r="4.5" fill="#f9b8cf"/><circle cx="73" cy="48" r="4.5" fill="#f9b8cf"/><ellipse cx="33" cy="67" rx="6" ry="3.5" fill="#ffc4d6" opacity=".85"/><ellipse cx="67" cy="67" rx="6" ry="3.5" fill="#ffc4d6" opacity=".85"/><path d="M50 79 C38 69 36 58 43 55 C47 53 50 56 50 59 C50 56 53 53 57 55 C64 58 62 69 50 79 Z" fill="#f78fb8"/><path d="M27 87 Q50 79 73 87 L75 100 L25 100 Z" fill="#f6a8c6"/><circle cx="40" cy="93" r="2.6" fill="#fff"/><circle cx="54" cy="95" r="2.6" fill="#fff"/><circle cx="66" cy="92" r="2.6" fill="#fff"/></g><g stroke="none"><ellipse cx="50" cy="20" rx="6" ry="8" fill="#f9b8cf"/><circle cx="27" cy="48" r="4.5" fill="#f9b8cf"/><circle cx="73" cy="48" r="4.5" fill="#f9b8cf"/><ellipse cx="33" cy="67" rx="6" ry="3.5" fill="#ffc4d6" opacity=".85"/><ellipse cx="67" cy="67" rx="6" ry="3.5" fill="#ffc4d6" opacity=".85"/><path d="M50 79 C38 69 36 58 43 55 C47 53 50 56 50 59 C50 56 53 53 57 55 C64 58 62 69 50 79 Z" fill="#f78fb8"/><circle cx="40" cy="93" r="2.6" fill="#fff"/><circle cx="54" cy="95" r="2.6" fill="#fff"/><circle cx="66" cy="92" r="2.6" fill="#fff"/></g></svg></div>
     <div class="fishHud" id="fishHud" aria-label="見つけたおさかなのしるし">🐟 0/3</div>
     <div class="rareHud" id="rareHud" aria-label="会えたレアなモコ">✨ レア 0/3</div>
     <div class="trialBadge" aria-label="このゲームはお試し版です">🫧 お試しだよ</div>
@@ -765,6 +802,11 @@
         <h2>虹の地図🌈</h2>
         <p class="sub"><span class="speaker">モコ</span><span id="mapSub">バッジ7つで虹だよ🌈</span></p>
         <div id="chapterList"></div>
+        <div class="sweetsBook" id="sweetsBook">
+          <h3 id="sweetsBookTitle">🍰 ごほうびスイーツ 0/7</h3>
+          <p class="sweetsBookNote" id="sweetsBookNote">クリアした章のスイーツは、タップでいつでも見返せるよ🍰</p>
+          <div id="sweetsList"></div>
+        </div>
         <div class="foot">
           <button class="btn-auto btn-small" id="mapPlayBtn" type="button">第1章・赤の世界へ</button>
           <button class="btn-reset btn-small" id="mapCloseBtn" type="button">閉じる</button>
@@ -792,7 +834,7 @@
         </div>
         <p class="missionGoal" id="missionGoal"></p>
         <div class="missionHow" aria-label="遊び方。光るものをタップして、シャボン玉を6つ集めると、伝説のシャボン玉が出てバッジがもらえます">
-          <span class="step"><span class="pic">👆🫧</span><span class="cap">光る子を<br>タップ</span></span>
+          <span class="step"><span class="pic"><svg class="pawIcon" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g stroke="#a9745a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M40 54 L40 23 Q40 8 50 8 Q60 8 60 23 L60 54 Z" fill="#fff3e2"/><ellipse cx="50" cy="20" rx="6" ry="8" fill="#f9b8cf"/><circle cx="27" cy="48" r="12" fill="#fff3e2"/><circle cx="73" cy="48" r="12" fill="#fff3e2"/><ellipse cx="50" cy="64" rx="31" ry="27" fill="#fff3e2"/><circle cx="27" cy="48" r="4.5" fill="#f9b8cf"/><circle cx="73" cy="48" r="4.5" fill="#f9b8cf"/><ellipse cx="33" cy="67" rx="6" ry="3.5" fill="#ffc4d6" opacity=".85"/><ellipse cx="67" cy="67" rx="6" ry="3.5" fill="#ffc4d6" opacity=".85"/><path d="M50 79 C38 69 36 58 43 55 C47 53 50 56 50 59 C50 56 53 53 57 55 C64 58 62 69 50 79 Z" fill="#f78fb8"/><path d="M27 87 Q50 79 73 87 L75 100 L25 100 Z" fill="#f6a8c6"/><circle cx="40" cy="93" r="2.6" fill="#fff"/><circle cx="54" cy="95" r="2.6" fill="#fff"/><circle cx="66" cy="92" r="2.6" fill="#fff"/></g><g stroke="none"><ellipse cx="50" cy="20" rx="6" ry="8" fill="#f9b8cf"/><circle cx="27" cy="48" r="4.5" fill="#f9b8cf"/><circle cx="73" cy="48" r="4.5" fill="#f9b8cf"/><ellipse cx="33" cy="67" rx="6" ry="3.5" fill="#ffc4d6" opacity=".85"/><ellipse cx="67" cy="67" rx="6" ry="3.5" fill="#ffc4d6" opacity=".85"/><path d="M50 79 C38 69 36 58 43 55 C47 53 50 56 50 59 C50 56 53 53 57 55 C64 58 62 69 50 79 Z" fill="#f78fb8"/><circle cx="40" cy="93" r="2.6" fill="#fff"/><circle cx="54" cy="95" r="2.6" fill="#fff"/><circle cx="66" cy="92" r="2.6" fill="#fff"/></g></svg>🫧</span><span class="cap">光る子を<br>タップ</span></span>
           <span class="arrow">→</span>
           <span class="step"><span class="pic">🫧×6</span><span class="cap">6つ<br>集める</span></span>
           <span class="arrow">→</span>
@@ -881,6 +923,7 @@
   <div class="controls">
     <button class="btn-hint btn-small" id="hintBtn" type="button" aria-label="あと何が残っているか、モコにヒントをもらう">💡 つぎは？</button>
     <button class="choice btn-small" id="mapBtn" type="button">🌈 虹の地図</button>
+    <button class="btn-sweets btn-small" id="sweetsBookBtn" type="button" aria-label="クリアした章のごほうびスイーツを見返す">🍰 スイーツ <span id="sweetsCountBadge">0/7</span></button>
     <button class="btn-kids btn-small" id="kidsBtn" type="button">🫧 なかま <span id="kidsCountBadge">0/21</span></button>
     <button class="btn-gacha btn-small" id="gachaBtn" type="button">🎰 ガチャ <span id="gachaTicketBadge">🎟️1</span></button>
     <button class="btn-reset btn-small" id="resetBtn" type="button">最初から</button>
@@ -928,6 +971,11 @@ var sweetsTitleEl=document.getElementById('sweetsTitle');
 var sweetsTextEl=document.getElementById('sweetsText');
 var sweetsBtn=document.getElementById('sweetsBtn');
 var sweetsNextBtn=document.getElementById('sweetsNextBtn');
+var sweetsAgainBtn=document.getElementById('sweetsAgainBtn');
+var sweetsMapBtn=document.getElementById('sweetsMapBtn');
+/* which chapter's sweet is on the table, and whether it was
+   opened again from the sweets book rather than just earned */
+var sweetsChapter=0,sweetsReplay=false;
 var storyTextEl=document.getElementById('storyText');
 var storyMetaEl=document.getElementById('storyMeta');
 var missionRainbowEl=document.getElementById('missionRainbow');
@@ -967,6 +1015,11 @@ var missionOpen=false;
 var coachIdleSince=0,lastCoachSayAt=0,lastObjectiveText='';
 var chapterMapEl=document.getElementById('chapterMap');
 var chapterListEl=document.getElementById('chapterList');
+var sweetsBookEl=document.getElementById('sweetsBook');
+var sweetsBookTitleEl=document.getElementById('sweetsBookTitle');
+var sweetsBookNoteEl=document.getElementById('sweetsBookNote');
+var sweetsListEl=document.getElementById('sweetsList');
+var sweetsCountBadge=document.getElementById('sweetsCountBadge');
 var photoImg=document.getElementById('photoImg');
 var flashEl=document.getElementById('flash');
 /* The whole adventure: seven chapters, one for each colour of the
@@ -1555,11 +1608,12 @@ function renderBadges(){
   html+='<span class="bdot'+(all?' on':'')+'" title="虹色のシャボン玉">'+
     badgeSVG(null,{rainbow:true,locked:!all})+'</span>';
   badgeHud.innerHTML=html;
+  if(sweetsCountBadge)sweetsCountBadge.textContent=badgeCount()+'/7';
 }
 function renderMap(){
   document.getElementById('mapSub').textContent=
     rainbowMetaText().replace('🌈 ','')+'　🎰ずかん '+gachaOwnedKinds()+'/'+GACHA_PRIZES.length+
-    '　✨レアなモコ '+rareKinds()+'/3';
+    '　✨レアなモコ '+rareKinds()+'/3'+'　🍰スイーツ '+badgeCount()+'/7';
   chapterListEl.innerHTML='';
   CHAPTERS.forEach(function(c,i){
     var unlocked=chapterUnlocked(i)&&c.playable;
@@ -1586,6 +1640,39 @@ function renderMap(){
     fishTotal()+'/21 ・ なかま🫧'+kidsCaughtCount()+'/21</small></span>'+
     '<span class="cstat">'+(allBadges?'★ 会えた🌈':progress.badges.filter(function(b){return b;}).length+' / 7')+'</span>';
   chapterListEl.appendChild(fin);
+  /* the sweets book: a cleared chapter's reward scene can be
+     revisited from here any time, without replaying the chapter;
+     a chapter not cleared yet shows only a lock — its sweet's
+     name and picture stay hidden until it is earned */
+  var clearedSweets=badgeCount();
+  sweetsBookTitleEl.textContent='🍰 ごほうびスイーツ '+clearedSweets+'/7';
+  sweetsBookNoteEl.textContent=clearedSweets?
+    'クリアした章のスイーツは、タップでいつでも見返せるよ🍰':
+    '章をクリアすると、ここにごほうびスイーツが並ぶよ🍰';
+  sweetsListEl.innerHTML='';
+  CHAPTERS.forEach(function(c,i){
+    var cleared=!!progress.badges[i];
+    var sw=(typeof SWEETS!=='undefined')?SWEETS[i]:null;
+    var row=document.createElement('button');
+    row.type='button';
+    row.className='sweetRow'+(cleared?'':' locked');
+    if(cleared&&sw){
+      row.innerHTML='<span class="sicon" aria-hidden="true">'+sw.icon+'</span>'+
+        '<span class="sname">'+sw.name+'<small>第'+(i+1)+'章・'+c.color+'の世界</small></span>'+
+        '<span class="sstat">見る🍰</span>';
+      row.setAttribute('aria-label','第'+(i+1)+'章のごほうびスイーツ、'+sw.name+'を見る');
+      row.addEventListener('click',function(){
+        ensureAudio();sfxAppear();closeMap();showSweets(i,true);
+      });
+    }else{
+      row.disabled=true;
+      row.innerHTML='<span class="sicon" aria-hidden="true">🔒</span>'+
+        '<span class="sname">？？？<small>第'+(i+1)+'章をクリアすると見れるよ</small></span>'+
+        '<span class="sstat">まだ</span>';
+      row.setAttribute('aria-label','第'+(i+1)+'章のごほうびスイーツは、まだクリアしていないので見られません');
+    }
+    sweetsListEl.appendChild(row);
+  });
   mapTarget=CHAPTER_DATA.length-1;
   for(var mi=0;mi<CHAPTER_DATA.length;mi++){
     if(!progress.badges[mi]){mapTarget=mi;break;}
@@ -1593,7 +1680,17 @@ function renderMap(){
   document.getElementById('mapPlayBtn').textContent=
     '第'+(mapTarget+1)+'章・'+CHAPTERS[mapTarget].color+'の世界へ';
 }
-function openMap(){renderMap();chapterMapEl.classList.add('show');}
+function openMap(toSweets){
+  renderMap();chapterMapEl.classList.add('show');
+  /* opened from the 🍰 スイーツ button (or back from a revisited
+     sweet), land straight on the sweets book instead of making
+     the player scroll the map card to find it */
+  if(toSweets)requestAnimationFrame(function(){
+    var card=chapterMapEl.querySelector('.card');
+    if(card&&sweetsBookEl)card.scrollTop+=
+      sweetsBookEl.getBoundingClientRect().top-card.getBoundingClientRect().top-10;
+  });
+}
 function closeMap(){chapterMapEl.classList.remove('show');}
 renderBadges();
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4505,7 +4602,7 @@ function drawSpoon(sw,side,vt,topY){
 function drawSweetsScene(ts){
   if(!sweetsOverlay.classList.contains('show'))return;
   var t=ts||performance.now();
-  var sw=SWEETS[CH],c=CHAPTERS[CH];
+  var sw=SWEETS[sweetsChapter],c=CHAPTERS[sweetsChapter];
   var g=sweetsCtx.createLinearGradient(0,0,0,1000);
   g.addColorStop(0,'#fff8ef');
   g.addColorStop(.55,'rgba('+c.rgb+',.20)');
@@ -4520,7 +4617,7 @@ function drawSweetsScene(ts){
   sweetsCtx.lineTo(720,696);sweetsCtx.closePath();sweetsCtx.fill();
   sweetsCtx.strokeStyle='rgba('+c.rgb+',.45)';sweetsCtx.lineWidth=6;
   sweetsCtx.stroke();
-  var rnd=seededRand(4242+CH);
+  var rnd=seededRand(4242+sweetsChapter);
   for(var i=0;i<16;i++){
     var bx=220+rnd()*460,by=230+rnd()*420,br=8+rnd()*26;
     var bob=reduced?0:Math.sin(t/900+i*1.7)*7;
@@ -4597,15 +4694,33 @@ function drawSweetsScene(ts){
   }
   sweetsRaf=requestAnimationFrame(drawSweetsScene);
 }
-function showSweets(){
-  var sw=SWEETS[CH];
-  sweetsTitleEl.textContent=sw.name+sw.icon;
+function showSweets(chapter,replay){
+  /* chapter is whose sweet is served: the chapter just cleared
+     in the normal flow, or any cleared chapter picked from the
+     sweets book in the rainbow map. A chapter that has not been
+     cleared never shows its sweet. Revisiting a past sweet
+     leaves the chapter being played (CH) untouched, so going
+     back returns to the game exactly as it was. */
+  sweetsChapter=(typeof chapter==='number')?chapter:CH;
+  sweetsReplay=!!replay;
+  if(!progress.badges[sweetsChapter])return;
+  var sw=SWEETS[sweetsChapter];
+  sweetsTitleEl.textContent=(sweetsReplay?'第'+(sweetsChapter+1)+'章・':'')+sw.name+sw.icon;
   sweetsTextEl.textContent=sw.line;
   sweetsCanvas.setAttribute('aria-label',
     'ココとモコが座って'+sw.name+'を食べているごほうび場面');
-  sweetsNextBtn.style.display=CH+1<CHAPTER_DATA.length?'':'none';
-  if(CH+1<CHAPTER_DATA.length)
-    sweetsNextBtn.textContent='第'+(CH+2)+'章へ'+CHAPTER_DATA[CH+1].icon;
+  if(sweetsReplay){
+    sweetsNextBtn.style.display='';
+    sweetsNextBtn.textContent='🌈 地図へもどる';
+    sweetsAgainBtn.textContent='🫧 この章であそぶ';
+    sweetsMapBtn.style.display='none';
+  }else{
+    sweetsNextBtn.style.display=sweetsChapter+1<CHAPTER_DATA.length?'':'none';
+    if(sweetsChapter+1<CHAPTER_DATA.length)
+      sweetsNextBtn.textContent='第'+(sweetsChapter+2)+'章へ'+CHAPTER_DATA[sweetsChapter+1].icon;
+    sweetsAgainBtn.textContent='もう一度';
+    sweetsMapBtn.style.display='';
+  }
   sweetsBiteKey={};
   /* the scene replaces the clear card (its buttons lead onward:
      next chapter, again, map), so put the card away rather than
@@ -4627,12 +4742,14 @@ sweetsBtn.addEventListener('click',function(){
 });
 sweetsNextBtn.addEventListener('click',function(){
   ensureAudio();sfxPop();
-  startChapter(Math.min(CH+1,CHAPTER_DATA.length-1));
+  if(sweetsReplay){hideSweets();syncHintBtn();openMap(true);return;}
+  startChapter(Math.min(sweetsChapter+1,CHAPTER_DATA.length-1));
 });
-document.getElementById('sweetsAgainBtn').addEventListener('click',function(){
-  ensureAudio();sfxPop();reset(CH);
+sweetsAgainBtn.addEventListener('click',function(){
+  ensureAudio();sfxPop();
+  if(sweetsReplay)startChapter(sweetsChapter);else reset(CH);
 });
-document.getElementById('sweetsMapBtn').addEventListener('click',function(){
+sweetsMapBtn.addEventListener('click',function(){
   ensureAudio();sfxPop();hideSweets();
   endingEl.classList.remove('show');syncHintBtn();openMap();
 });
@@ -4726,6 +4843,9 @@ document.getElementById('nextBtn').addEventListener('click',function(){
 });
 document.getElementById('mapBtn').addEventListener('click',function(){
   ensureAudio();sfxPop();openMap();
+});
+document.getElementById('sweetsBookBtn').addEventListener('click',function(){
+  ensureAudio();sfxPop();openMap(true);
 });
 document.getElementById('endingMapBtn').addEventListener('click',function(){
   ensureAudio();sfxPop();endingEl.classList.remove('show');syncHintBtn();openMap();

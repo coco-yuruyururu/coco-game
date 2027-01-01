@@ -4125,7 +4125,7 @@ function startFriendTalk(){
     showLine((openParts.length>1?'ここは'+openParts[1]:data.opening)+
       ' 伝説を起こして、虹に'+CHAPTERS[CH].color+'を戻そう🌈 シャボン玉6つで伝説だよ✨',[
       {label:'虹を取り戻すね🌈',onPick:function(){
-        showLine(data.pattern==='twins'?'星が光る方をタップしてね👆⭐':(data.pattern==='double'?'二重の子を2回タップしてね👆💜':'光る子をタップしてね👆🫧'),[
+        showLine(data.pattern==='twins'?'つぎはこれだよ👆 星が光る方をタップしてね⭐':(data.pattern==='double'?'つぎはこれだよ👆 二重の子を2回タップしてね💜':'つぎはこれだよ👆 1番をタップしてね🫧'),[
           {label:'出発！',onPick:function(){
             quest.stage='seek';endTalk();
           }}
@@ -4196,8 +4196,8 @@ function afterFindTalk(n){
       {speaker:'moko',dur:3000,priority:true});
   }else{
     var next=BUBBLE_DEFS[n];
-    say(n+'つ目🩷 あと'+(6-n)+'つで伝説だよ✨',
-      {speaker:'moko',dur:2600});
+    say(n+'つ目🩷 つぎはこれだよ👆 '+(n+1)+'番だよ🫧',
+      {speaker:'moko',dur:3200,priority:true});
   }
   /* a tap made while Coco was celebrating still counts, so tapping
      ahead (or on the legendary bubble) right after a find moves
@@ -4763,7 +4763,7 @@ function objectiveText(){
       (gate.need-gate.count)+'こで門が開くよ';
   }
   if(quest.stage==='seek')
-    return '🫧 '+quest.found+'/6　あと'+(6-quest.found)+'つで伝説✨　🌈虹'+badgeCount()+'/7色';
+    return '👆 つぎは'+(quest.found+1)+'番🫧 あと'+(6-quest.found)+'つで伝説✨ 🌈'+badgeCount()+'/7色';
   if(quest.stage==='stars')
     return '⭐ 星の波紋 '+quest.stars+'/3　踏むと伝説✨　🌈虹'+badgeCount()+'/7色';
   if(quest.stage==='rainbow')return '🌈 虹色のシャボン玉をタップ👆';
@@ -4792,10 +4792,10 @@ function coachLine(){
     return tgt.obj.theme.icon+'をタップしてね👆';
   if(quest.stage==='seek'){
     var b=currentBubble();
-    if(CD().pattern==='twins')return '星が光る方をタップ👆⭐';
+    if(CD().pattern==='twins')return 'つぎはこれだよ👆 星が光る方だよ⭐';
     if(CD().pattern==='double')
-      return b&&b.shellPopped?'中の紫をタップ👆💜':'二重の子をタップ👆💜';
-    return '光るシャボン玉をタップ👆🫧';
+      return b&&b.shellPopped?'つぎはこれだよ👆 中の紫だよ💜':'つぎはこれだよ👆 二重の子だよ💜';
+    return 'つぎはこれだよ👆 '+(quest.found+1)+'番だよ🫧';
   }
   if(quest.stage==='stars')return '光る星をタップ👆⭐';
   if(quest.stage==='rainbow')return '虹色をタップ👆🌈';
@@ -4814,23 +4814,111 @@ function updateCoach(){
   if(!coachIdle()){coachIdleSince=now;return;}
   if(!coachIdleSince)coachIdleSince=now;
   /* standing still for a while means the way on is not obvious:
-     Moko says the one next action, then waits before repeating */
-  if(now-coachIdleSince>8500&&now-lastCoachSayAt>13000&&
+     Moko says the one next action, then waits before repeating.
+     While the next bubble wears its marker the rings, number and
+     finger already say it, and her bubble would only cover them,
+     so she stays quiet then — she spoke when the marker moved. */
+  var tgt=currentTarget();
+  var markerOn=quest.stage==='seek'&&tgt&&
+    (tgt.kind==='bubble'||tgt.kind==='pair');
+  if(!markerOn&&now-coachIdleSince>8500&&now-lastCoachSayAt>13000&&
      speechState.mode!=='dialogue'){
     lastCoachSayAt=now;
     say(coachLine(),{speaker:'moko',dur:3400,priority:true});
   }
 }
+/* the next-bubble marker: only the bubble to collect next wears
+   it — big glowing rings that keep expanding and fading, a small
+   order number floating above it, and the tapping finger beside
+   it, while Moko says 「つぎはこれだよ」 (coachLine / afterFindTalk).
+   It stays on while Coco walks, not only while she stands idle,
+   so a first-time player who read nothing can follow it the whole
+   way; the moment a bubble is collected it moves to the next one.
+   Chapter 6's twins both wear the rings with one number between
+   them, so the marker never gives away which twin has the star. */
+function drawNextRings(x,y,r,t){
+  ctx.save();
+  ctx.lineCap='round';
+  /* three rings breathing outward and disappearing */
+  for(var k=0;k<3;k++){
+    var ph=reduced?.4:((t*.72+k/3)%1);
+    ctx.beginPath();
+    ctx.arc(x,y,r*(1.02+ph*1.05),0,Math.PI*2);
+    ctx.strokeStyle=k===1
+      ?'rgba(255,205,80,'+(.85*(1-ph)+.08)+')'
+      :'rgba(232,106,156,'+(.9*(1-ph)+.08)+')';
+    ctx.lineWidth=Math.max(3,11-6*ph);
+    ctx.shadowColor='rgba(232,106,156,.75)';
+    ctx.shadowBlur=reduced?0:16*(1-ph);
+    ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+  /* one steady ring hugging the bubble, pink under white, so the
+     target is still plain between the expanding rings */
+  var pulse=reduced?0:Math.sin(t*3.4)*.035;
+  ctx.beginPath();
+  ctx.arc(x,y,r*(1+pulse),0,Math.PI*2);
+  ctx.strokeStyle='rgba(209,78,132,.95)';
+  ctx.lineWidth=9;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x,y,r*(1+pulse),0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,255,255,.98)';
+  ctx.lineWidth=4.5;
+  ctx.stroke();
+  ctx.restore();
+}
+function drawNextNumber(x,y,n){
+  /* the order number in a small badge above the rings, with a
+     little tail pointing down at the bubble it belongs to */
+  var cy=Math.max(108,y);
+  var cx=clamp(x,44,W-44);
+  ctx.save();
+  ctx.fillStyle='rgba(255,255,255,.97)';
+  ctx.strokeStyle='#d14e84';
+  ctx.lineWidth=5;
+  ctx.shadowColor='rgba(160,60,100,.45)';
+  ctx.shadowBlur=12;
+  ctx.beginPath();
+  ctx.moveTo(cx-11,cy+22);ctx.lineTo(cx+11,cy+22);ctx.lineTo(cx,cy+40);
+  ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.arc(cx,cy,27,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#c2437c';
+  ctx.font='900 33px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(String(n),cx,cy+2);
+  ctx.restore();
+  return{x:cx,y:cy};
+}
 function drawCoach(t){
-  if(!coachIdle()||performance.now()-coachIdleSince<650){
+  if(missionOpen||typeof player==='undefined'||!player||
+     quest.stage==='done'||player.state==='talk'||
+     player.state==='celebrate'||
+     endingEl.classList.contains('show')||
+     sweetsOverlay.classList.contains('show')){
     coachFinger.classList.remove('show');return;
   }
-  var x,y,r;
+  var tgt=currentTarget();
+  var nextBubble=tgt&&(tgt.kind==='bubble'||tgt.kind==='pair')&&
+    quest.stage==='seek';
+  /* the next bubble keeps its marker the whole way there; every
+     other target only gets the finger once Coco stands idle */
+  if(!nextBubble&&(!coachIdle()||performance.now()-coachIdleSince<650)){
+    coachFinger.classList.remove('show');return;
+  }
+  if(!tgt){coachFinger.classList.remove('show');return;}
+  var x,y,r,badge=null;
   if(indicator){
-    x=indicator.x;y=indicator.y;r=indicator.r+22;
+    /* the goal is far ahead or left behind: the guide bubble at
+       the edge wears the rings and number instead, and tapping
+       it still walks Coco there */
+    x=indicator.x;y=indicator.y;r=indicator.r+16;
+    if(nextBubble){
+      drawNextRings(x,y,r,t);
+      badge=drawNextNumber(x,y-r-46,quest.found+1);
+    }
   }else{
-    var tgt=currentTarget();
-    if(!tgt){coachFinger.classList.remove('show');return;}
     var rel=tgt.y-cam.d;
     if(rel<80||rel>1500){coachFinger.classList.remove('show');return;}
     var u=unitAt(rel);
@@ -4842,28 +4930,50 @@ function drawCoach(t){
     else if(tgt.kind==='legend'){y=gy-155*u;r=Math.max(74,122*u);}
     else if(tgt.kind==='task'){y=gy-tgt.obj.h*u;r=Math.max(60,80*u);}
     else if(tgt.kind==='ripple'){y=gy-24*u;r=Math.max(64,84*u);}
-    else{y=gy-106*u;r=Math.max(60,74*u);}
+    else if(tgt.kind==='pair'){
+      var b=currentBubble();
+      var relT=b.twinY-cam.d,uT=unitAt(relT);
+      var xT=projX(b.twinX,relT),yT=projY(relT)-106*uT;
+      y=gy-106*u;r=Math.max(56,68*u);
+      drawNextRings(x,y,r,t);
+      drawNextRings(xT,yT,Math.max(56,68*uT),t+.45);
+      badge=drawNextNumber((x+xT)/2,Math.min(y,yT)-r-48,quest.found+1);
+      x=(x+xT)/2;y=Math.min(y,yT);
+    }else{
+      var bb=currentBubble();
+      y=gy-106*u;
+      r=(CD().pattern==='double'&&bb&&!bb.shellPopped)
+        ?Math.max(88,106*u):Math.max(62,72*u);
+      drawNextRings(x,y,r,t);
+      badge=drawNextNumber(x,y-r-48,quest.found+1);
+    }
   }
-  var pulse=reduced?0:Math.sin(t*3.4)*.08;
-  ctx.save();
-  /* two rings breathing out from the target */
-  for(var k=0;k<2;k++){
-    var ph=reduced?.45:((t*.85+k*.5)%1);
+  if(!nextBubble){
+    var pulse=reduced?0:Math.sin(t*3.4)*.08;
+    ctx.save();
+    /* two rings breathing out from the target */
+    for(var k=0;k<2;k++){
+      var ph=reduced?.45:((t*.85+k*.5)%1);
+      ctx.beginPath();
+      ctx.arc(x,y,r*(0.82+ph*.55),0,Math.PI*2);
+      ctx.strokeStyle='rgba(232,106,156,'+(.75*(1-ph)+.12)+')';
+      ctx.lineWidth=8-3.4*ph;ctx.lineCap='round';
+      ctx.stroke();
+    }
     ctx.beginPath();
-    ctx.arc(x,y,r*(0.82+ph*.55),0,Math.PI*2);
-    ctx.strokeStyle='rgba(232,106,156,'+(.75*(1-ph)+.12)+')';
-    ctx.lineWidth=8-3.4*ph;ctx.lineCap='round';
+    ctx.arc(x,y,r*(0.86+pulse),0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,.95)';
+    ctx.lineWidth=5;
     ctx.stroke();
+    ctx.restore();
   }
-  ctx.beginPath();
-  ctx.arc(x,y,r*(0.86+pulse),0,Math.PI*2);
-  ctx.strokeStyle='rgba(255,255,255,.95)';
-  ctx.lineWidth=5;
-  ctx.stroke();
-  ctx.restore();
-  /* the finger itself, tapping toward the ring (DOM, see CSS) */
-  coachFinger.style.left=((x+r*.72)/W*100)+'%';
-  coachFinger.style.top=((y+r*.9)/H*100)+'%';
+  /* the finger itself, tapping toward the ring (DOM, see CSS);
+     beside the number badge when there is one, so it points at
+     the bubble without covering it */
+  var fx=badge?badge.x+58:x+r*.72;
+  var fy=badge?badge.y+30:y+r*.9;
+  coachFinger.style.left=(clamp(fx,34,W-34)/W*100)+'%';
+  coachFinger.style.top=(clamp(fy,40,H-30)/H*100)+'%';
   coachFinger.classList.add('show');
 }
 

@@ -2944,11 +2944,21 @@ function taskObjectAtTap(sp){
   taskObjects.forEach(function(obj){
     if(obj.gate!==gate||obj.collected)return;
     var rel=obj.y-cam.d;
-    if(rel<110||rel>1250)return;
+    /* a flower Coco has already walked past sits low and large
+       near the bottom of the screen — it must stay tappable
+       there, not vanish from the tap test the moment she
+       passes it */
+    if(rel<42||rel>1400)return;
     var u=unitAt(rel);
-    var sx=projX(obj.x,rel),sy=projY(rel)-obj.h*u;
-    var rr=Math.max(44,58*u);
-    var d=Math.hypot(sp.x-sx,sp.y-sy);
+    var sx=projX(obj.x,rel),gy=projY(rel),sy=gy-obj.h*u;
+    /* the whole plant counts, stem and ground included, with a
+       generous finger-sized radius — tapping "the flower"
+       should never need pixel aim on the bloom itself */
+    var rr=Math.max(86,104*u);
+    var d=Math.min(
+      Math.hypot(sp.x-sx,sp.y-sy),
+      Math.hypot(sp.x-sx,sp.y-(sy+gy)/2),
+      Math.hypot(sp.x-sx,sp.y-gy));
     if(d<rr&&d<bestD){bestD=d;best=obj;}
   });
   return best;
@@ -4948,6 +4958,7 @@ function walkTo(x,y,onArrive){
 }
 function stopWalking(){
   player.tx=null;player.ty=null;player.onArrive=null;player.homing=null;
+  player.returning=false;
   player.ax=0;player.ay=0;
   if(player.state==='walk')player.state='idle';
 }
@@ -5072,7 +5083,8 @@ function updatePlayer(dt){
   if(kx||ky){
     var m=Math.hypot(kx,ky);
     if(player.speed<26)anticipate(kx/m,false);
-    dvx=kx/m*CRUISE*.82;dvy=ky/m*CRUISE;
+    dvx=kx/m*CRUISE*.82;dvy=ky/m*CRUISE*(ky<0?1.5:1);
+    player.returning=ky<0;
     player.tx=null;player.ty=null;player.onArrive=null;player.homing=null;player.state='walk';
     pendingTalk=false;
   }else if(player.tx!==null){
@@ -5099,7 +5111,17 @@ function updatePlayer(dt){
     }
     var dx=player.tx-player.x,dy=player.ty-player.y;
     var dist=Math.hypot(dx,dy);
-    if(dist<=16&&player.speed<=70){
+    /* turning back for something left behind (a gate flower she
+       walked past) is the one walk that must never feel sticky:
+       she answers the tap at once, runs keener, and brakes late
+       and short, so there is no slow crawl and no overshooting
+       back and forth past the flower. The easing curve itself
+       stays — she still gathers and settles like a body. */
+    var returning=dy<-30||!!pendingTask;
+    player.returning=returning;
+    var overshot=dist<78&&player.speed>46&&
+      (player.vx*dx+player.vy*dy)<0;
+    if((dist<=(returning?34:16)&&player.speed<=(returning?118:70))||overshot){
       /* no snap to the target and no dead stop: she plants
          her paws where she is, the last of the walk glides
          out under her, and the settle in updatePose crouches
@@ -5114,7 +5136,13 @@ function updatePlayer(dt){
        pops through the bubble instead of easing up short of it */
     var want=player.homing
       ?CRUISE*1.22*Math.sqrt(smoothstep01(dist/(BRAKE_DIST*.55)))
-      :CRUISE*Math.sqrt(smoothstep01(dist/BRAKE_DIST));
+      :returning
+        ?CRUISE*1.52*Math.sqrt(smoothstep01(dist/150))
+        :CRUISE*Math.sqrt(smoothstep01(dist/BRAKE_DIST));
+    /* never crawl the last stretch: a floor under the wanted
+       speed (still easing in with distance) ends the walk in
+       one go instead of creeping and re-tapping */
+    if(returning)want=Math.max(want,Math.min(92,20+dist*.92));
     dvx=dx/dist*want;dvy=dy/dist*want;
   }
   /* deep snow beside a narrow stretch slows her a little */
@@ -5122,11 +5150,21 @@ function updatePlayer(dt){
   if(hwHere<222&&Math.abs(player.x-pathCenter(player.y))>hwHere+12){
     dvx*=.42;dvy*=.42;
   }
-  var adx=(dvx-player.vx)/VEL_TAU,ady=(dvy-player.vy)/VEL_TAU;
+  /* reversing direction gets a firmer plant-and-turn: while the
+     wanted velocity points against the current one, or Coco is
+     heading back for a missed flower, she brakes and turns
+     promptly instead of drifting on past it — the jerk limit
+     still rounds the corner, so it reads as a body turning,
+     not a gear change */
+  var reversing=(dvx*player.vx+dvy*player.vy)<-900;
+  var keen=!!player.returning||reversing;
+  var tau=keen?.30:VEL_TAU;
+  var accelMax=keen?400:ACCEL_MAX;
+  var adx=(dvx-player.vx)/tau,ady=(dvy-player.vy)/tau;
   var am=Math.hypot(adx,ady);
-  if(am>ACCEL_MAX){adx*=ACCEL_MAX/am;ady*=ACCEL_MAX/am;}
+  if(am>accelMax){adx*=accelMax/am;ady*=accelMax/am;}
   var dax=adx-player.ax,day=ady-player.ay;
-  var dm=Math.hypot(dax,day),maxJerk=ACCEL_JERK*dt;
+  var dm=Math.hypot(dax,day),maxJerk=(keen?1250:ACCEL_JERK)*dt;
   if(dm>maxJerk){dax*=maxJerk/dm;day*=maxJerk/dm;}
   player.ax+=dax;player.ay+=day;
   player.vx+=player.ax*dt+wind.push*dt;player.vy+=player.ay*dt;
@@ -5139,8 +5177,18 @@ function updatePlayer(dt){
     if(player.vy>0)player.vy=0;
     if(performance.now()>gateBlock.warnAt){
       gateBlock.warnAt=performance.now()+4200;
-      say(gateBlock.theme.name+' あと'+(gateBlock.need-gateBlock.count)+'こ集めてね'+gateBlock.theme.icon,
-        {speaker:'moko',dur:2200,priority:true});
+      /* pressed against the gate with the missing ones behind
+         her, Moko names the way back, not just the count */
+      var nearestRipe=null,nearestD=1e18;
+      taskObjects.forEach(function(obj){
+        if(obj.gate!==gateBlock||obj.collected||!obj.ripe)return;
+        var d=Math.hypot(player.x-obj.x,player.y-obj.y);
+        if(d<nearestD){nearestD=d;nearestRipe=obj;}
+      });
+      say(nearestRipe&&nearestRipe.y<player.y-110
+        ?'⬇️ うしろの'+gateBlock.theme.name+'をタップ'+gateBlock.theme.icon
+        :gateBlock.theme.name+' あと'+(gateBlock.need-gateBlock.count)+'こ集めてね'+gateBlock.theme.icon,
+        {speaker:'moko',dur:2400,priority:true});
     }
   }
   pushOut(friend,105);
@@ -5214,7 +5262,7 @@ function currentRipple(){
 }
 function checkQuest(){
   if(player.state==='talk'||player.state==='celebrate')return;
-  if(pendingTask&&Math.hypot(player.x-pendingTask.baseX,player.y-pendingTask.baseY)<105){
+  if(pendingTask&&Math.hypot(player.x-pendingTask.baseX,player.y-pendingTask.baseY)<142){
     collectTask(pendingTask);return;
   }
   var b=currentBubble();
@@ -6105,6 +6153,12 @@ function objectiveText(){
     return '👆 レアな'+rare.kind.name+'をタップ✨'+dir;
   if(tgt&&tgt.kind==='task'){
     var gate=tgt.obj.gate;
+    /* when the flower she needs is behind her, say exactly
+       that, first and short — a long sentence with うしろ
+       tacked on the end never told anyone to turn back */
+    if(tgt.y<player.y-110)
+      return '⬇️ うしろの'+gate.theme.name+'をタップ'+gate.theme.icon+
+        ' あと'+(gate.need-gate.count)+'こ';
     return '👆 つぎは '+gate.theme.name+'をタップ'+gate.theme.icon+
       ' あと'+(gate.need-gate.count)+'こで門が開くよ'+dir;
   }
@@ -6142,6 +6196,9 @@ function coachLine(){
   if(quest.stage==='intro')return 'こっちだよ👆 友達をタップ🩷'+dir;
   if(tgt&&tgt.kind==='task'){
     var gate=tgt.obj.gate;
+    if(tgt.y<player.y-110)
+      return '⬇️ うしろの'+gate.theme.name+'をタップ'+gate.theme.icon+
+        ' あと'+(gate.need-gate.count)+'こだよ';
     return 'こっちだよ👆 '+gate.theme.name+'をタップ'+gate.theme.icon+
       ' あと'+(gate.need-gate.count)+'こ'+dir;
   }
@@ -6259,9 +6316,12 @@ function drawCoach(t){
   var tgt=currentTarget();
   var nextBubble=tgt&&(tgt.kind==='bubble'||tgt.kind==='pair')&&
     quest.stage==='seek';
-  /* the next bubble keeps its marker the whole way there; every
-     other target only gets the finger once Coco stands idle */
-  if(!nextBubble&&(!coachIdle()||performance.now()-coachIdleSince<650)){
+  /* the next bubble — and the gate flower Coco must tap, above
+     all one she has to turn back for — keeps its rings and
+     finger the whole way there, not only once she stands idle
+     wondering; every other target waits for idle */
+  var alwaysGuide=nextBubble||(tgt&&tgt.kind==='task');
+  if(!alwaysGuide&&(!coachIdle()||performance.now()-coachIdleSince<650)){
     coachFinger.classList.remove('show');return;
   }
   if(!tgt){coachFinger.classList.remove('show');return;}
@@ -6406,7 +6466,7 @@ function handleStageTap(sp){
   dismissTransient();
   spawnTouchRing(sp.x,sp.y,false);
   softBuzz(5);
-  if(indicator&&Math.hypot(sp.x-indicator.x,sp.y-indicator.y)<indicator.r+16){
+  if(indicator&&Math.hypot(sp.x-indicator.x,sp.y-indicator.y)<indicator.r+38){
     sfxPuni(false);goToTarget(indicator.target);return;
   }
   /* a finger right on the rare visitor sends Coco running to
@@ -6438,6 +6498,17 @@ function handleStageTap(sp){
     var rel=clamp(FOCAL/(sp.y-HORIZON),115,1600);
     wx=cam.x+(sp.x-W/2)*rel/300;
     wd=cam.d+rel;
+    /* tapping below Coco means "come back this way": the ground
+       projection alone only reaches ~100 behind her at the very
+       bottom of the screen, so returning for a missed flower
+       took tap after tap while she barely moved. Map the depth
+       below her feet to a real walk back instead — the lower
+       the tap, the further back she goes, in one tap. */
+    var cocoScreenY=projY(Math.max(95,player.y-cam.d));
+    if(sp.y>cocoScreenY+26){
+      wd=player.y-130-(sp.y-cocoScreenY-26)*2.3;
+      wx=clamp(player.x+(sp.x-W/2)*.95,-430,430);
+    }
   }
   ripples.push({x:clamp(wx,-460,460),y:clamp(wd,-40,ROUTE_END),t:0});
   var farTap=sp.y<HORIZON+30;
@@ -6458,6 +6529,20 @@ function handleStageTap(sp){
     pendingTalk=true;player.homing=null;walkTo(friend.x-55,friend.y-155);
   }else if(legend.visible&&Math.hypot(wx-legend.x,wd-legend.y)<260){
     chaseLegend();
+  }else if((function(){
+      /* a tap on the ground beside a gate flower (or behind
+         Coco, toward one she passed) means that flower: send
+         her straight to it instead of to the empty spot */
+      var gate=firstClosedGate();if(!gate)return false;
+      var best=null,bestD=340;
+      taskObjects.forEach(function(obj){
+        if(obj.gate!==gate||obj.collected||!obj.ripe)return;
+        var d=Math.hypot(wx-obj.x,wd-obj.y);
+        if(d<bestD){bestD=d;best=obj;}
+      });
+      if(best){goTask(best);return true;}
+      return false;
+    })()){
   }else{
     var b=currentBubble();
     var rp2=currentRipple();
@@ -6484,7 +6569,7 @@ function handleStageTap(sp){
       chaseBubble('bubble');
     }else{
       pendingTalk=false;player.homing=null;
-      walkTo(wx,clamp(wd,player.y-240,player.y+980));
+      walkTo(wx,clamp(wd,player.y-920,player.y+980));
     }
   }
 }
@@ -8668,8 +8753,11 @@ function updateCamera(dt){
   /* the camera looks a little way into where Coco is heading
      and eases after her, so starts, turns and stops roll
      through the world instead of jerking it */
-  var targetD=player.y-260+clamp(player.vy,-CRUISE,CRUISE)*.16;
-  cam.d+=(targetD-cam.d)*(1-Math.exp(-dt*2.6));
+  var targetD=player.y-260+clamp(player.vy,-CRUISE*1.6,CRUISE)*.16;
+  /* heading back, the camera keeps up promptly so the flower
+     she is returning for stays in view instead of lagging
+     off the bottom of the screen */
+  cam.d+=(targetD-cam.d)*(1-Math.exp(-dt*(player.vy<-40?3.6:2.6)));
   if(Math.abs(targetD-cam.d)<0.1)cam.d=targetD;
   var targetX=player.x*0.55+clamp(player.vx,-CRUISE,CRUISE)*.1;
   cam.x+=(targetX-cam.x)*(1-Math.exp(-dt*2.2));
@@ -8810,7 +8898,7 @@ function frame(ts){
      the held side; a plain tap steps to the tapped place */
   /* a finger still down after tapping a bubble must not cancel
      the chase it just started */
-  if(hold&&!hold.pet&&!player.homing&&!missionOpen&&performance.now()-hold.t0>180&&
+  if(hold&&!hold.pet&&!player.homing&&!pendingTask&&!missionOpen&&performance.now()-hold.t0>180&&
      player.state!=='talk'&&player.state!=='celebrate'&&quest.stage!=='done'){
     var hb=currentBubble();
     var hrp=currentRipple();
@@ -8824,7 +8912,12 @@ function frame(ts){
       pendingTalk=false;player.homing=null;walkTo(hrp.x,hrp.y-150);
     }else{
       pendingTalk=false;player.homing=null;
-      walkTo(clamp(player.x+(hold.sx-W/2)*1.15,-430,430),player.y+640);
+      /* holding low on the screen walks her back toward the
+         camera, holding high walks her on — the finger's place
+         is the direction, so getting back never fights the hand */
+      var holdBack=hold.sy>projY(Math.max(95,player.y-cam.d))+40;
+      walkTo(clamp(player.x+(hold.sx-W/2)*1.15,-430,430),
+        player.y+(holdBack?-680:640));
     }
   }
   updateBubbles(t,dt);

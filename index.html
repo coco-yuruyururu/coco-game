@@ -62,11 +62,17 @@
      never said what the count was for. */
   .objectiveHud{
     position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:6;
-    pointer-events:none;background:rgba(255,255,255,.94);border:2px solid #f0a4c2;
-    border-radius:999px;padding:6px 16px;white-space:nowrap;max-width:96%;
-    box-shadow:0 6px 18px rgba(150,80,110,.28);
-    font-size:14.5px;font-weight:900;color:#8a3558;letter-spacing:.01em;
+    pointer-events:none;background:rgba(255,255,255,.97);border:2.5px solid #e86a9c;
+    border-radius:22px;padding:8px 18px;width:max-content;max-width:96%;text-align:center;
+    box-shadow:0 6px 18px rgba(150,80,110,.32);
+    font-size:16px;line-height:1.35;font-weight:900;color:#8a3558;letter-spacing:.01em;
+    animation:objectivePulse 2.2s ease-in-out infinite alternate;
   }
+  @keyframes objectivePulse{
+    from{box-shadow:0 6px 18px rgba(150,80,110,.28)}
+    to{box-shadow:0 6px 22px rgba(232,106,156,.55)}
+  }
+  @media (prefers-reduced-motion: reduce){ .objectiveHud{animation:none} }
   /* the coach mark is the plain 👆 emoji, kept small — no
      hand-drawn hand, so it can never look like a strange
      shape. A white halo keeps it readable over any chapter
@@ -95,7 +101,7 @@
   /* the hidden pink fish signs: a small count under the badges,
      balancing the gate count on the right */
   .fishHud{
-    position:absolute;top:102px;left:12px;z-index:6;pointer-events:none;
+    position:absolute;top:112px;left:12px;z-index:6;pointer-events:none;
     background:var(--pill);border-radius:999px;padding:5px 12px;
     box-shadow:0 4px 14px rgba(140,70,100,.22);white-space:nowrap;
     font-size:14px;font-weight:900;color:#b03a5c;
@@ -108,7 +114,7 @@
      none is around, gold and pulsing the moment one appears, so
      a player who reads nothing still sees something happened */
   .rareHud{
-    position:absolute;top:140px;left:12px;z-index:6;pointer-events:none;
+    position:absolute;top:150px;left:12px;z-index:6;pointer-events:none;
     background:var(--pill);border-radius:999px;padding:5px 12px;
     box-shadow:0 4px 14px rgba(160,110,30,.22);white-space:nowrap;
     font-size:14px;font-weight:900;color:#9a6a10;
@@ -157,7 +163,18 @@
   .missionCast{
     display:block;height:88px;width:auto;margin:0 auto 2px;
     filter:drop-shadow(0 6px 10px rgba(150,80,110,.25));
+    /* waiting, alive: breath rises through the body while the
+       weight drifts from one side to the other, feet planted —
+       never the whole picture bobbing up and down */
+    transform-origin:50% 94%;
+    animation:castBreath 3.4s ease-in-out infinite;
   }
+  @keyframes castBreath{
+    0%,100%{transform:scale(1,1) skewX(0deg)}
+    38%{transform:scale(.998,1.016) skewX(-.4deg)}
+    64%{transform:scale(1.002,1.008) skewX(.3deg)}
+  }
+  @media (prefers-reduced-motion: reduce){ .missionCast{animation:none} }
   /* speech hugs a side edge of the stage — Coco on the left, Moko
      on the right, the friend on whichever side she is standing —
      as a speech bubble and nothing else: the same white, round,
@@ -518,10 +535,24 @@
   .introMovie[data-scene="4"] .introCastWrap{
     height:min(145px,32.8vw,21.1dvh);margin-top:-16px;transform:none;opacity:1}
   .introCast{display:block;width:100%;height:auto;
-    filter:drop-shadow(0 8px 12px rgba(120,70,110,.35))}
-  .introMovie[data-scene="4"] .introCast{animation:introHop .85s ease-in-out infinite}
-  @keyframes introHop{0%,100%{transform:translateY(0) scale(1.02,.97)}
-    45%{transform:translateY(-11px) scale(.98,1.03)}}
+    filter:drop-shadow(0 8px 12px rgba(120,70,110,.35));
+    transform-origin:50% 94%}
+  /* scene 3 they have just spotted the scattered colours:
+     breathing and shifting their weight while they look up */
+  .introMovie[data-scene="3"] .introCast{animation:castBreath 3.4s ease-in-out infinite}
+  /* scene 4, deciding to go: a crouch of anticipation, one
+     stretched hop, a soft landing squash, a smaller second
+     hop, then a rest to breathe — not a metronome bounce */
+  .introMovie[data-scene="4"] .introCast{animation:introHop 2.3s ease-in-out infinite}
+  @keyframes introHop{
+    0%{transform:translateY(0) scale(1,1)}
+    10%{transform:translateY(2px) scale(1.03,.94)}
+    24%{transform:translateY(-13px) scale(.97,1.045) skewX(-1deg)}
+    38%{transform:translateY(0) scale(1.035,.935)}
+    48%{transform:translateY(-6px) scale(.99,1.02) skewX(.7deg)}
+    58%{transform:translateY(0) scale(1.015,.975)}
+    70%,100%{transform:translateY(0) scale(1,1)}
+  }
   .introTrial{
     position:absolute;left:14px;top:calc(12px + env(safe-area-inset-top,0px));
     background:rgba(209,78,132,.94);color:#fff;border:2px solid #fff;border-radius:999px;
@@ -554,6 +585,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     .introBokeh,.introSpark,.bigBubble,.introZzz span,
+    .introMovie[data-scene="3"] .introCast,
     .introMovie[data-scene="4"] .introCast,
     .introMovie[data-scene="3"] .introScatter .cb,
     .introMovie[data-scene="4"] .introScatter .cb,
@@ -894,9 +926,9 @@
     .bubblesHud .dot{width:11px;height:11px}
     .bubblesHud .legend{font-size:13px;margin-left:1px}
     .taskHud{top:50px;padding:5px 10px;font-size:13px}
-    .objectiveHud{top:52px;padding:5px 12px;font-size:12.5px}
-    .fishHud{top:92px;left:10px;padding:4px 10px;font-size:12.5px}
-    .rareHud{top:126px;left:10px;padding:4px 10px;font-size:12.5px}
+    .objectiveHud{top:50px;padding:6px 12px;font-size:14px}
+    .fishHud{top:104px;left:10px;padding:4px 10px;font-size:12.5px}
+    .rareHud{top:138px;left:10px;padding:4px 10px;font-size:12.5px}
     .missionHow .step{min-width:64px}
     .missionHow .pic{width:46px;height:46px;font-size:19px}
     /* the story box must not push はじめる below the fold of the
@@ -2109,17 +2141,31 @@ function playNeeded(fromGesture){
     }
   });
 }
-function syncVideos(){
+function syncVideos(dt){
   playNeeded(false);
-  var rate;
-  if(player.state==='celebrate')rate=.95;
-  else if(player.state==='talk')rate=.55;
-  else if(player.speed>4)rate=.55+.55*Math.min(1,player.speed/CRUISE);
-  else rate=.38;
+  /* The loop's clock eases toward its target instead of jumping
+     the instant the state changes — a rate that snaps from idle
+     to walk reads as a machine changing gear, while a rate that
+     gathers and settles reads as Coco herself speeding up and
+     slowing down. Walking speed sets the stride rate, so the
+     paws and the ground passing underneath stay in step. */
+  var target,tau;
+  if(player.state==='celebrate'){target=.92;tau=.3;}
+  else if(player.state==='talk'){target=.48;tau=.55;}
+  else if(player.speed>4){
+    target=.42+.62*Math.min(1.25,player.speed/CRUISE);tau=.38;
+  }else{target=.3;tau=.6;}
+  if(player.rateSm===undefined)player.rateSm=target;
+  player.rateSm+=(target-player.rateSm)*
+    (1-Math.exp(-(dt||.016)/tau));
   [player.facing,player.prevFacing].forEach(function(n){
-    if(VIDS[n])VIDS[n].el.playbackRate=rate;
+    if(VIDS[n])VIDS[n].el.playbackRate=player.rateSm;
   });
-  VIDS.friend.el.playbackRate=friend.talking?.8:.5;
+  var fTarget=friend.talking?.78:.42;
+  if(friend.rateSm===undefined)friend.rateSm=fTarget;
+  friend.rateSm+=(fTarget-friend.rateSm)*
+    (1-Math.exp(-(dt||.016)/.5));
+  VIDS.friend.el.playbackRate=friend.rateSm;
   if(VIDS.sweets)VIDS.sweets.el.playbackRate=.95;
 }
 
@@ -2160,7 +2206,57 @@ function keyedCanvas(name){
   V.keyedAt=v.currentTime;
   return V.keyCanvas;
 }
-function drawVideoLayer(name,cx,feetY,dispW,alpha,squashY,rot,swayX){
+/* Secondary motion, drawn into the picture itself: the keyed
+   frame is laid down in a fine grid of tiles, each tile nudged
+   by a smooth field, so the soft parts trail the body the way
+   they do in a living character — ears, cheeks and the tail
+   lag behind a turn or a stop (topLag/tailLag, strongest at
+   the top, nothing at the planted feet), while Moko's side of
+   the frame undulates: a wave travels along her body and out
+   through her tail fin, the fin arriving last (mokoAmp/
+   mokoPhase), and her hat trails with mokoLag. Offsets vary
+   smoothly tile to tile, so no seam ever shows; the feet row
+   is never lifted, so Coco stays grounded while she breathes,
+   shifts her weight, looks around, talks and celebrates. */
+function drawWarped(g,kc,sx0,sy0,sw0,sh0,dx0,dy0,dw0,dh0,warp){
+  if(!warp||reduced||dw0<70){
+    g.drawImage(kc,sx0,sy0,sw0,sh0,dx0,dy0,dw0,dh0);return;
+  }
+  var cols=dw0>190?20:14,rows=dh0>150?16:12;
+  var mokoX=warp.mokoX===undefined?2:warp.mokoX;
+  var tailX=warp.tailX===undefined?.42:warp.tailX;
+  var tw=dw0/cols,th=dh0/rows,stw=sw0/cols,sth=sh0/rows;
+  var ov=1.3; /* tile overlap, so a nudged tile never opens a gap */
+  for(var r=0;r<rows;r++){
+    var yn=(r+.5)/rows; /* 0 at the ears, 1 at the feet */
+    var topProfile=Math.pow(1-yn,1.7);
+    for(var c=0;c<cols;c++){
+      var xn=(c+.5)/cols;
+      var dx=(warp.topLag||0)*topProfile;
+      /* the tail and its ribbon are the softest thing Coco
+         carries: an extra lag gathered around them */
+      var tdx=xn-tailX,tdy=yn-.34;
+      dx+=(warp.tailLag||0)*Math.exp(-(tdx*tdx*14+tdy*tdy*7));
+      var dy=0;
+      if(mokoX<1){
+        var mokoMask=smoothstep01((xn-mokoX)/.15)*
+          (1-smoothstep01((yn-.88)/.12));
+        if(mokoMask>0){
+          dy+=mokoMask*((warp.mokoBob||0)+
+            (warp.mokoAmp||0)*Math.sin((warp.mokoPhase||0)-
+              (xn-mokoX)*7.5));
+          dx+=mokoMask*(warp.mokoLag||0)*(1-yn);
+        }
+      }
+      g.drawImage(kc,
+        sx0+c*stw-ov*stw/tw,sy0+r*sth-ov*sth/th,
+        stw+2*ov*stw/tw,sth+2*ov*sth/th,
+        dx0+c*tw-ov+dx,dy0+r*th-ov+dy,
+        tw+2*ov,th+2*ov);
+    }
+  }
+}
+function drawVideoLayer(name,cx,feetY,dispW,alpha,squashY,rot,swayX,warp){
   var kc=keyedCanvas(name);
   if(!kc)return;
   var dispH=dispW*kc.height/kc.width;
@@ -2172,8 +2268,15 @@ function drawVideoLayer(name,cx,feetY,dispW,alpha,squashY,rot,swayX){
      the friend at full strength, in their own colours. */
   ctx.translate(cx+(swayX||0),feetY);
   if(rot)ctx.rotate(rot);
-  if(squashY)ctx.scale(1/Math.sqrt(squashY),squashY);
-  ctx.drawImage(kc,-dispW/2,-dispH,dispW,dispH);
+  /* squash and lean are anchored at the feet: crouching widens
+     her, stretching narrows her, and a weight shift shears the
+     top over planted paws instead of tipping the whole picture */
+  var widthScale=(warp&&warp.widthScale)||1;
+  if(squashY)ctx.scale(widthScale/Math.sqrt(squashY),squashY);
+  else if(widthScale!==1)ctx.scale(widthScale,1);
+  if(warp&&warp.lean)ctx.transform(1,0,-warp.lean,1,0,0);
+  drawWarped(ctx,kc,0,0,kc.width,kc.height,
+    -dispW/2,-dispH,dispW,dispH,warp);
   ctx.restore();
 }
 
@@ -2212,8 +2315,8 @@ var CHAPTER_DATA=[
   icon:'🫧',fallKind:'snow',groundKind:'snow',
   opening:'ベスト似合ってるね🩷 ここは赤の世界だよ',
   legendDesc:'夕日みたいに光るよ✨',
-  seekDesc:'隠れてる子もいるよ🫧',
-  caution:'風に気をつけてね🍃',
+  seekDesc:'道のそばで待ってるよ🫧',
+  caution:'ゆっくりで大丈夫だよ🩷',
   legendLike:'夕日みたい',
   narrowToast:'道、細いね❄️',
   windToast:'風だよ🍃',
@@ -2224,13 +2327,17 @@ var CHAPTER_DATA=[
   grassStroke:'rgba(214,120,105,.85)',
   zones:['赤い夕焼け雪原','さくら色の野原','夕日が映る池','ルビー色の丘'],
   legendRgb:'255,105,95',legendGlow:'255,120,110',badgeEmoji:'🔴',
-  collectR:94,windPower:115,windFrom:1100,windGap:[18,12],driftScale:.86,periodScale:1.12,
+  /* chapter 1 is the gentle first clear: a wide touch, slow
+     drift, almost no wind, no narrow path, no hiding places,
+     and every bubble waiting close to the path (see below) */
+  collectR:118,windPower:55,windFrom:3000,windGap:[34,28],driftScale:.52,periodScale:1.4,
+  legendY:3820,
   vistaFilter:'sepia(.8) hue-rotate(-28deg) saturate(1.9) brightness(1.02)',
   propFilter:'sepia(.55) hue-rotate(-24deg) saturate(1.6)',
   warm1:'rgba(255,96,64,.20)',warm2:'rgba(255,150,90,.05)',
   trailRgb:['255,120,110','255,180,140'],
   legendHues:['255,150,170','255,95,70','240,55,65','215,35,85','255,160,110'],
-  narrow:[{from:1160,to:1480},{from:2740,to:3060}],
+  narrow:[],
   pal:[
     {skyTop:[246,150,120],skyBot:[255,226,196],ground:[248,206,190],path:[255,244,228],haze:[255,232,214]},
     {skyTop:[248,164,140],skyBot:[255,233,214],ground:[250,212,196],path:[255,246,232],haze:[255,238,224]},
@@ -2239,17 +2346,17 @@ var CHAPTER_DATA=[
   ],
   hint:'奥をタップだよ🫧',
   bubbles:[
-    {y:980,off:-160,name:'さくら色',place:'さくら色の野原',rgb:'255,150,170',drift:36,period:3.6,phase:0.4,
-     hint:'ゆらゆらしてるよ🫧'},
-    {y:1560,off:315,name:'朱色',place:'野原の奥',rgb:'255,95,70',drift:54,period:3.2,phase:2.1,hidden:'propTreePink',
-     hint:'右の木のうしろだよ🌳'},
-    {y:2050,off:-330,name:'赤色',place:'夕日が映る池',rgb:'240,55,65',drift:66,period:3.0,phase:4.0,
+    {y:800,off:-80,name:'さくら色',place:'さくら色の野原',rgb:'255,150,170',drift:22,period:4.2,phase:0.4,
+     hint:'道の左だよ🫧'},
+    {y:1280,off:95,name:'朱色',place:'野原の奥',rgb:'255,95,70',drift:26,period:4.0,phase:2.1,
+     hint:'道の右だよ🫧'},
+    {y:2020,off:-110,name:'赤色',place:'夕日が映る池',rgb:'240,55,65',drift:30,period:3.9,phase:4.0,
      hint:'池の左だよ🍃'},
-    {y:2560,off:320,name:'ルビー色',place:'丘のはじまり',rgb:'215,35,85',drift:58,period:3.4,phase:1.2,hidden:'propBushLav',
-     hint:'茂みのうしろだよ✨'},
-    {y:3120,off:-280,name:'ワイン色',place:'ルビー色の丘',rgb:'170,40,75',drift:76,period:2.8,phase:5.3,
-     hint:'細い道の左だよ🫧'},
-    {y:3620,off:190,name:'夕焼け色',place:'丘のてっぺん近く',rgb:'255,115,80',drift:68,period:3.1,phase:3.0,
+    {y:2480,off:105,name:'ルビー色',place:'丘のはじまり',rgb:'215,35,85',drift:30,period:4.0,phase:1.2,
+     hint:'道の右だよ✨'},
+    {y:3080,off:-90,name:'ワイン色',place:'ルビー色の丘',rgb:'170,40,75',drift:34,period:3.8,phase:5.3,
+     hint:'道の左だよ🫧'},
+    {y:3480,off:80,name:'夕焼け色',place:'丘のてっぺん近く',rgb:'255,115,80',drift:34,period:3.9,phase:3.0,
      hint:'丘の右だよ🩷'}
   ]
 },
@@ -2555,8 +2662,8 @@ var CHAPTER_DATA=[
    just the goal and a short hint or two, nothing more. */
 var MISSIONS=[
   {goal:'赤いシャボン玉を6つ集めよう🫧',
-   points:['木や茂みのうしろに隠れてる子もいるよ🌳',
-           'りんごと雪玉を集めると門が開くよ🍎⛄'],
+   points:['光るシャボン玉をタップすると、ココが追いかけるよ👆',
+           '門の前で、りんご・雪玉を2つずつ集めよう🍎⛄'],
    foot:'6つそろうと伝説のシャボン玉が出るよ✨'},
   {goal:'橙色のシャボン玉を6つ集めよう🍊',
    points:['速くゆらゆら逃げるよ。そっと近づいてね🍂',
@@ -2609,7 +2716,9 @@ function updateBubbles(t,dt){
       var dx=b.x-player.x,dy=b.y-player.y;
       var dist=Math.hypot(dx,dy);
       var trigger=(player.speed>105?252:(player.speed>58?218:168))+CH*7;
-      if(now>=(b.tiredUntil||0)&&b.shyCool<=0&&
+      /* chapter 1 bubbles never dart away: tapping one and
+         walking to it is enough for the first clear */
+      if(CH>0&&now>=(b.tiredUntil||0)&&b.shyCool<=0&&
          dist<trigger&&dist>collectRadius()*.82){
         var stamina=Math.min(3,(CH<2?1:(CH<5?2:3))+(quest.found>=5?1:0));
         b.shyCount=(b.shyCount||0)+1;
@@ -2662,7 +2771,7 @@ function updateBubbles(t,dt){
    drifts sideways and in depth, so the last step is an intercept */
 function updateLegend(t){
   if(typeof legend==='undefined'||!legend||!legend.visible||legend.found)return;
-  var amp=legend.rainbow?150:(84+CH*10);
+  var amp=legend.rainbow?150:(CH===0?42:84+CH*10);
   legend.x=clamp(legend.baseX+Math.sin(t*.62+CH*1.3)*amp*MOTION,-400,400);
   legend.y=legend.baseY+Math.cos(t*.47+CH)*34*MOTION;
 }
@@ -2751,22 +2860,29 @@ function buildTasks(){
   taskGates=[];taskObjects=[];pendingTask=null;
   [1780,2860].forEach(function(gy,gi){
     var theme=TASK_THEMES[CH][gi];
-    var need=[[3,3],[3,4],[3,4],[4,4],[4,5],[5,5],[5,6]][CH][gi];
+    var need=[[2,2],[3,4],[3,4],[4,4],[4,5],[5,5],[5,6]][CH][gi];
     var gate={y:gy,x:pathCenter(gy),theme:theme,need:need,count:0,
       open:false,openT:0,announced:false,warnAt:0,index:gi};
     taskGates.push(gate);
     var rnd=seededRand(77000+CH*100+gi*17);
     var kinds=[];
     for(var r=0;r<need+1;r++)kinds.push(true);
-    kinds.push(false,false);
+    /* chapter 1 has no unripe decoys: every apple and snowball
+       a first-time player taps counts toward the gate */
+    if(CH>0)kinds.push(false,false);
+    else kinds.push(true,true);
     for(var sh=kinds.length-1;sh>0;sh--){
       var sj=Math.floor(rnd()*(sh+1)),tmp=kinds[sh];
       kinds[sh]=kinds[sj];kinds[sj]=tmp;
     }
     kinds.forEach(function(ripe,i){
-      var oy=gy-660+i*(560/Math.max(1,kinds.length-1))+(rnd()-.5)*46;
+      /* chapter 1 keeps the gate things near the path and near
+         each other, so the next one is already in sight */
+      var oy=CH===0
+        ?gy-500+i*(400/Math.max(1,kinds.length-1))+(rnd()-.5)*36
+        :gy-660+i*(560/Math.max(1,kinds.length-1))+(rnd()-.5)*46;
       var side=(i%2?1:-1)*(gi?-1:1);
-      var ox=clamp(pathCenter(oy)+side*(255+rnd()*105),-425,425);
+      var ox=clamp(pathCenter(oy)+side*(CH===0?165+rnd()*65:255+rnd()*105),-425,425);
       var tree=theme.kind==='fruit'||theme.kind==='grape'||theme.kind==='star';
       taskObjects.push({gate:gate,theme:theme,x:ox,y:oy,
         baseX:clamp(ox-side*74,-425,425),baseY:oy-28,ripe:ripe,
@@ -3131,7 +3247,8 @@ function drawRare(t){
     spin=Math.sin(mp*Math.PI*2)*.18*(1-mp)*MOTION;
     rise=mp*36*u;
   }
-  var bob=Math.sin(t*1.7*MOTION+rare.seed)*9*u;
+  var bob=(Math.sin(t*1.7+rare.seed)*6.4+
+    Math.sin(t*2.83+rare.seed*1.7)*2.6)*u*MOTION;
   var cy=sy-122*u+bob-rise-hop;
   var w=142*u*scale;
   shadow(sx,sy+6*u,w*.48,.18*alpha);
@@ -3154,8 +3271,13 @@ function drawRare(t){
   drawBubbleOrb(sx,cy,w*.60,kind.rgb,t+rare.seed,1.15);
   ctx.save();
   ctx.translate(sx,cy);
-  ctx.rotate(spin+Math.sin(t*1.4*MOTION+rare.seed)*.05*MOTION);
-  var wag=Math.sin(t*4.2*MOTION+rare.seed)*.22*MOTION;
+  ctx.rotate(spin+Math.sin(t*1.4+rare.seed)*.05*MOTION);
+  /* her body undulates first and the fins answer after: the
+     tail fin trails the body's wave, the side fins paddle
+     in turn rather than flapping as one piece */
+  var und=Math.sin(t*3.1+rare.seed)*MOTION;
+  ctx.scale(1+und*.022,1-und*.018);
+  var wag=Math.sin(t*4.2+rare.seed-.95)*.22*MOTION;
   /* one tail fin behind, wagging */
   ctx.save();ctx.translate(-w*.34,w*.18);ctx.rotate(-.5+wag);
   ctx.fillStyle=kind.fin;
@@ -3169,7 +3291,8 @@ function drawRare(t){
   [-1,1].forEach(function(side){
     ctx.save();
     ctx.translate(side*w*.42,w*.14);
-    ctx.rotate(side*-.55+wag*side);
+    ctx.rotate(side*-.55+
+      Math.sin(t*4.2+rare.seed-1.5+side*1.45)*.2*MOTION*side);
     ctx.fillStyle=kind.fin;
     ctx.beginPath();ctx.ellipse(0,0,w*.16,w*.09,0,0,Math.PI*2);ctx.fill();
     ctx.restore();
@@ -4085,16 +4208,33 @@ function drawWildKid(k,t){
 }
 /* the newest companion floats along at Coco's left, opposite
    Moko, in every chapter after the one she was met in */
+var partnerFx=null;
 function drawPartner(t){
   var def=kidDefById(progress.kids.partner);
   if(!def||typeof player==='undefined'||!player)return;
   for(var i=0;i<wildKids.length;i++)
     if(wildKids[i].state==='join'&&wildKids[i].def.id===def.id)return;
-  var px=player.x-158,py=player.y-28;
+  /* she follows on a soft spring, trailing Coco's turns and
+     settling after stops instead of being pinned to a fixed
+     offset beside her */
+  var tx2=player.x-158,ty2=player.y-28;
+  if(!partnerFx||Math.hypot(tx2-partnerFx.x,ty2-partnerFx.y)>420)
+    partnerFx={x:tx2,y:ty2,vx:0,vy:0,t:t};
+  var pdt=clamp(t-partnerFx.t,0,.05);partnerFx.t=t;
+  if(pdt>0){
+    var omega=1.5*Math.PI*2;
+    partnerFx.vx+=((tx2-partnerFx.x)*omega*omega-
+      2*.7*omega*partnerFx.vx)*pdt;
+    partnerFx.vy+=((ty2-partnerFx.y)*omega*omega-
+      2*.7*omega*partnerFx.vy)*pdt;
+    partnerFx.x+=partnerFx.vx*pdt;
+    partnerFx.y+=partnerFx.vy*pdt;
+  }
+  var px=partnerFx.x,py=partnerFx.y;
   var rel=py-cam.d;
   if(rel<80)return;
   var u=unitAt(rel),sx=projX(px,rel),sy=projY(rel);
-  var bob=Math.sin(t*2.1*MOTION+1.3)*7*u;
+  var bob=(Math.sin(t*2.1+1.3)*5.2+Math.sin(t*3.37+.4)*1.8)*u*MOTION;
   var cy=sy-104*u+bob;
   shadow(sx,sy+4*u,30*u,.13);
   drawBubbleKid(sx,cy,60*u,def,{
@@ -4210,9 +4350,18 @@ function reset(chapter){
   player={x:pathCenter(0),y:0,vx:0,vy:0,ax:0,ay:0,tx:null,ty:null,
     facing:'back',prevFacing:'back',faceBlend:1,homing:null,
     breathPhase:0,breathRate:.62,breathAmp:.008,swayPhase:0,
-    phase:0,speed:0,state:'idle',onArrive:null};
+    phase:0,speed:0,state:'idle',onArrive:null,
+    /* the living-pose springs (see updatePose): weight shift,
+       crouch-and-stretch, and the lag of ears/cheeks/tail and
+       of Moko, each with its own velocity so motion gathers,
+       overshoots a little and settles instead of tracking a
+       metronome */
+    lean:0,leanV:0,squash:0,squashV:0,lag:0,lagV:0,
+    mokoLag:0,mokoLagV:0,gaitPhase:0,mokoPhase:0,rateSm:.3,
+    idleT:0,nextLook:3.2,lookT:9,lookDir:1,anticipCool:0,
+    wasMoving:false,nodPhase:0};
   friend={x:pathCenter(430)+105,y:430,animT:Math.random()*12,rate:.5,talking:false,
-    hopPhase:0,hopRate:Math.PI*2*.32,hopAmp:0};
+    hopPhase:0,hopRate:Math.PI*2*.32,hopAmp:0,rateSm:.42};
   var legendY=data.legendY||4060;
   legend={x:pathCenter(legendY),baseX:pathCenter(legendY),y:legendY,baseY:legendY,visible:false,found:false,appearT:0,rainbow:false};
   quest={stage:'intro',found:0,stars:0,dartShown:false,doubleHintShown:false};
@@ -4651,6 +4800,16 @@ function petCoco(sp,stroke){
   petFx.dir=clamp((sp.x-b.sx)/(b.dispW*.5),-1,1);
   petFx.count++;
   if(player.state==='walk'){stopWalking();pendingTalk=false;}
+  /* the press goes into the pose springs: she squashes down
+     under the fingertip and springs back with ears, cheeks,
+     tail and Moko trailing away from the touch, instead of
+     the whole picture jelly-wobbling */
+  if(player.squashV!==undefined){
+    player.squashV-=2.2*MOTION;
+    player.lagV+=petFx.dir*120*MOTION;
+    player.leanV+=petFx.dir*1.0*MOTION;
+    player.mokoLagV+=petFx.dir*80*MOTION;
+  }
   sfxPuni(true);
   softBuzz(stroke?6:12);
   spawnTouchRing(sp.x,sp.y,true);
@@ -4718,15 +4877,52 @@ function drawSoftTouch(t){
    curve, walk phase locked to distance travelled so the paws and
    the ground stay in step as the world flows past. */
 var CRUISE=168,ACCEL_MAX=235,ACCEL_JERK=550,VEL_TAU=.55,BRAKE_DIST=300;
+/* one spring of the living pose: it chases its target with a
+   little overshoot, so a weight shift, a crouch or the lag of
+   soft parts gathers and settles like a body, not a dial */
+function poseSpring(p,key,velKey,target,freq,damp,dt){
+  var omega=freq*Math.PI*2;
+  var acc=(target-p[key])*omega*omega-2*damp*omega*p[velKey];
+  p[velKey]+=acc*dt;p[key]+=p[velKey]*dt;
+}
+/* anticipation: before Coco sets off — or plants her paws to
+   reverse direction — she crouches a breath and her ears,
+   cheeks, tail and Moko trail the other way, then everything
+   springs after her as she goes. The tap still answers at
+   once; only the body takes its moment. */
+function anticipate(dirX,strong){
+  if(player.anticipCool>0)return;
+  player.anticipCool=.45;
+  var k=(strong?1.35:1)*MOTION;
+  player.squashV-=1.5*k;
+  player.lagV-=dirX*85*k;
+  player.leanV-=dirX*.65*k;
+  player.mokoLagV-=dirX*55*k;
+}
 function setFacing(facing){
   if(player.facing===facing)return;
   player.prevFacing=player.facing;
   player.facing=facing;player.faceBlend=0;
+  /* turning starts with a small crouch and the soft parts
+     swinging after her (the picture itself turns in
+     drawPlayer, narrowing and widening, never two Cocos) */
+  player.squashV-=1.0*MOTION;
+  player.lagV-=(player.vx<0?-1:1)*55*MOTION;
+  player.mokoLagV-=(player.vx<0?-1:1)*38*MOTION;
 }
 function walkTo(x,y,onArrive){
   var gate=firstClosedGate();
   if(gate&&player.y<gate.y&&y>gate.y-58)y=gate.y-72;
-  player.tx=clamp(x,-430,430);player.ty=clamp(y,-40,ROUTE_END-60);
+  var nx=clamp(x,-430,430),ny=clamp(y,-40,ROUTE_END-60);
+  var dx=nx-player.x,dy=ny-player.y,dist=Math.hypot(dx,dy);
+  if(dist>60&&player.state!=='talk'&&player.state!=='celebrate'){
+    var dirX=dist>0?dx/dist:0;
+    var dot=player.speed>1?(player.vx*dx+player.vy*dy)/
+      (player.speed*dist):1;
+    if(player.speed<26)anticipate(dirX,false);
+    else if(dot<-.35&&player.speed>55)anticipate(dirX,true);
+  }
+  player.tx=nx;player.ty=ny;
   player.onArrive=onArrive||null;
   if(player.state!=='talk'&&player.state!=='celebrate')player.state='walk';
 }
@@ -4734,6 +4930,98 @@ function stopWalking(){
   player.tx=null;player.ty=null;player.onArrive=null;player.homing=null;
   player.ax=0;player.ay=0;
   if(player.state==='walk')player.state='idle';
+}
+/* the living pose, integrated every frame whatever Coco is
+   doing — waiting, looking, talking, walking, celebrating.
+   Targets come from what her body is doing (steering lean,
+   stride weight-shift a beat behind the paws, breath, a nod
+   while talking, an occasional look around while waiting);
+   springs turn those targets into gathered, overshooting,
+   settling motion. Moko's springs run slower than Coco's,
+   so she always arrives a moment after — hat, body wave and
+   tail fin trailing in that order. */
+function updatePose(dt){
+  var p=player;
+  p.anticipCool=Math.max(0,(p.anticipCool||0)-dt);
+  var walkAmp=smoothstep01((p.speed-4)/70);
+  var talkW=clamp((p.breathAmp-.008)/.005,0,1);
+  var celeb=p.state==='celebrate'?1:0;
+  p.walkAmp=walkAmp;p.talkW=talkW;
+  p.gaitPhase+=dt*(p.rateSm||.3)*Math.PI*2*.85;
+  p.mokoPhase+=dt*(2+walkAmp*3.4+talkW*1.6+celeb*2.6)*
+    (reduced?.45:1);
+  if(p.state==='talk')p.nodPhase+=dt*2.6;
+  /* waiting is not freezing: every few seconds she looks to
+     one side — ears and cheeks leading, Moko perking up a
+     beat later — then her weight drifts back to centre */
+  if(p.state==='idle'&&p.speed<8&&!missionOpen){
+    p.idleT+=dt;
+    if(p.idleT>p.nextLook){
+      p.idleT=0;p.lookT=0;
+      p.lookDir=Math.random()<.5?-1:1;
+      p.nextLook=3.4+Math.random()*3.6;
+    }
+  }else p.idleT=0;
+  p.lookT+=dt;
+  var lookEnv=p.lookT<1.7?
+    Math.pow(Math.sin(Math.PI*p.lookT/1.7),1.5):0;
+  p.lookEnv=lookEnv;
+  var steer=clamp(p.ax/ACCEL_MAX,-1,1);
+  var side=clamp(p.vx/CRUISE,-1,1);
+  var nod=Math.sin(p.nodPhase)+.4*Math.sin(p.nodPhase*2.7+.6);
+  var leanT=steer*.045+side*.02
+    +walkAmp*Math.sin(p.gaitPhase-.7)*.016
+    +(1-walkAmp)*(Math.sin(p.swayPhase)*.006+
+      Math.sin(p.swayPhase*1.73+1.3)*.004)
+    +lookEnv*p.lookDir*.02;
+  var squashT=Math.sin(p.breathPhase)*p.breathAmp
+    +Math.sin(p.breathPhase*2.13+.7)*p.breathAmp*.35
+    +walkAmp*Math.cos(2*p.gaitPhase-.9)*.011
+    +talkW*Math.max(0,nod)*.005;
+  var lagT=-steer*7-side*3
+    +walkAmp*Math.sin(p.gaitPhase-1.25)*3.4
+    +(1-walkAmp)*Math.sin(p.swayPhase-.8)*1.6
+    +lookEnv*p.lookDir*6.5
+    +talkW*nod*1.9;
+  var mokoLagT=-steer*9-side*4
+    +walkAmp*Math.sin(p.gaitPhase-1.9)*4.2
+    +lookEnv*p.lookDir*4
+    +talkW*Math.sin(p.nodPhase-1.1)*2.6;
+  poseSpring(p,'lean','leanV',leanT*MOTION,1.4,.6,dt);
+  poseSpring(p,'squash','squashV',squashT*MOTION,2.0,.5,dt);
+  poseSpring(p,'lag','lagV',lagT*MOTION,1.6,.55,dt);
+  poseSpring(p,'mokoLag','mokoLagV',mokoLagT*MOTION,1.05,.55,dt);
+  /* arriving is a landing, not a stop-frame: when the walk
+     runs out she plants her paws, crouches into the settle
+     and her soft parts swing past, then everything rests */
+  if(p.speed>55)p.wasMoving=true;
+  if(p.wasMoving&&p.speed<26&&p.state!=='celebrate'){
+    p.wasMoving=false;
+    p.squashV-=1.7*MOTION;
+    p.lagV+=side*70*MOTION;
+    p.leanV+=side*.75*MOTION;
+    p.mokoLagV+=side*50*MOTION;
+  }
+}
+/* celebrating, shaped like a real hop: crouch in anticipation,
+   stretch up, land into a squash that rings down, a smaller
+   second hop, then settle — the feet leave the ground only
+   while she is actually in the air */
+function celebratePose(T){
+  function seg(a,b){return smoothstep01((T-a)/(b-a));}
+  var lift=0,squash=0;
+  var p1=clamp((T-.16)/.46,0,1),p2=clamp((T-.8)/.34,0,1);
+  if(T>.16&&T<.62)lift+=19*Math.pow(Math.sin(Math.PI*p1),1.15);
+  if(T>.8&&T<1.14)lift+=10*Math.pow(Math.sin(Math.PI*p2),1.15);
+  squash-=.045*seg(0,.16)*(1-seg(.16,.32));
+  if(T>.16&&T<.62)squash+=.03*Math.sin(Math.PI*p1);
+  if(T>.8&&T<1.14)squash+=.018*Math.sin(Math.PI*p2);
+  if(T>=.62)squash-=.04*Math.exp(-(T-.62)*7)*
+    Math.cos((T-.62)*16);
+  if(T>=1.14)squash-=.022*Math.exp(-(T-1.14)*7)*
+    Math.cos((T-1.14)*16);
+  var lean=.012*Math.sin(Math.max(0,T-.16)*9)*Math.exp(-T*1.1);
+  return{lift:lift,squash:squash,lean:lean};
 }
 function updatePlayer(dt){
   /* a quick turn: lingering half-blended between facings read as
@@ -4745,6 +5033,7 @@ function updatePlayer(dt){
   player.breathAmp+=((talking?.013:.008)-player.breathAmp)*clockEase;
   player.breathPhase+=dt*player.breathRate;
   player.swayPhase+=dt*(talking?.34:.2);
+  updatePose(dt);
   if(player.state==='talk'||player.state==='celebrate'){
     var decay=Math.exp(-dt*6.5);
     player.vx*=decay;player.vy*=decay;player.ax*=decay;player.ay*=decay;
@@ -4762,6 +5051,7 @@ function updatePlayer(dt){
   var dvx=0,dvy=0;
   if(kx||ky){
     var m=Math.hypot(kx,ky);
+    if(player.speed<26)anticipate(kx/m,false);
     dvx=kx/m*CRUISE*.82;dvy=ky/m*CRUISE;
     player.tx=null;player.ty=null;player.onArrive=null;player.homing=null;player.state='walk';
     pendingTalk=false;
@@ -4790,9 +5080,13 @@ function updatePlayer(dt){
     var dx=player.tx-player.x,dy=player.ty-player.y;
     var dist=Math.hypot(dx,dy);
     if(dist<=16&&player.speed<=70){
-      player.x=player.tx;player.y=player.ty;
+      /* no snap to the target and no dead stop: she plants
+         her paws where she is, the last of the walk glides
+         out under her, and the settle in updatePose crouches
+         her into rest with ears, tail and Moko swinging past */
       var cb2=player.onArrive;stopWalking();
-      player.vx=0;player.vy=0;player.speed=0;
+      player.vx*=.32;player.vy*=.32;
+      player.speed=Math.hypot(player.vx,player.vy);
       if(cb2)cb2();else checkQuest();
       return;
     }
@@ -5153,7 +5447,7 @@ function startFriendTalk(){
     showLine((openParts.length>1?'ここは'+openParts[1]:data.opening)+
       ' 伝説を起こして、虹に'+CHAPTERS[CH].color+'を戻そう🌈 シャボン玉6つで伝説だよ✨',[
       {label:'虹を取り戻すね🌈',onPick:function(){
-        showLine(data.pattern==='twins'?'つぎはこれだよ👆 星が光る方をタップしてね⭐':(data.pattern==='double'?'つぎはこれだよ👆 二重の子を2回タップしてね💜':'つぎはこれだよ👆 1番をタップしてね🫧'),[
+        showLine(data.pattern==='twins'?'つぎはこれだよ👆 星が光る方をタップしてね⭐':(data.pattern==='double'?'つぎはこれだよ👆 二重の子を2回タップしてね💜':'つぎはこれだよ👆 '+data.bubbles[0].name+'をタップしてね🫧'),[
           {label:'出発！',onPick:function(){
             quest.stage='seek';endTalk();
           }}
@@ -5224,7 +5518,8 @@ function afterFindTalk(n){
       {speaker:'moko',dur:3000,priority:true});
   }else{
     var next=BUBBLE_DEFS[n];
-    say(n+'つ目🩷 つぎはこれだよ👆 '+(n+1)+'番だよ🫧',
+    say(n+'つ目🩷 つぎは '+(next?next.name:'シャボン玉')+
+      'をタップ👆 あと'+(6-n)+'こ🫧',
       {speaker:'moko',dur:3200,priority:true});
   }
   /* a tap made while Coco was celebrating still counts, so tapping
@@ -5581,8 +5876,19 @@ function drawSweetsScene(ts){
   sweetsSeated=!!kc;
   if(kc){
     var kw=kc.width,kh=kc.height;
-    sweetsCtx.drawImage(kc,kw*.095,kh*.21,kw*.81,kh*.745,
-      0,278,900,467);
+    /* the seated loop already leans and chews; the warp adds
+       what a loop cannot — Coco's breath and ear/cheek lag,
+       and Moko's body undulating out through her fin while
+       she eats, cushions staying put underneath them */
+    var st2=t/1000;
+    drawWarped(sweetsCtx,kc,kw*.095,kh*.21,kw*.81,kh*.745,
+      0,278,900,467,{
+        topLag:Math.sin(st2*.9)*3.2*MOTION,
+        tailLag:Math.sin(st2*.9-.7)*4.2*MOTION,tailX:.45,
+        mokoX:.58,mokoAmp:5.2*MOTION,mokoPhase:st2*3.1,
+        mokoBob:Math.sin(st2*1.55)*2.6*MOTION,
+        mokoLag:Math.sin(st2*.9-1.2)*3.6*MOTION
+      });
   }else{
     kc=keyedCanvas('front');
     if(kc){
@@ -5698,7 +6004,7 @@ sweetsMapBtn.addEventListener('click',function(){
 function hintText(){
   var lines=[rainbowMetaText()+'　クリアで🎟️1枚'];
   var tgt=currentTarget();
-  var behind=tgt&&tgt.y<player.y-170?'（うしろだよ）':'';
+  var behind=targetDirection(tgt);
   var b=currentBubble();
   var gate=firstClosedGate();
   if(rareGuiding()){
@@ -5799,28 +6105,48 @@ document.getElementById('mapPlayBtn').addEventListener('click',function(){
    (drawCoach), and if she stands idle long enough Moko says the
    next action out loud in one short line (updateCoach). The
    moment the player taps, the finger goes away and Coco walks. */
+/* which way is the next thing, in one arrow and one word, for
+   when it is not on screen yet: behind Coco, off to a side, or
+   far ahead. On screen it needs no arrow — the rings and the
+   finger are already on it. */
+function targetDirection(tgt){
+  if(!tgt||typeof player==='undefined'||!player)return '';
+  if(tgt.y<player.y-110)return ' ⬇️うしろだよ';
+  var rel=tgt.y-cam.d;
+  var sx=rel>95?projX(tgt.x,rel):W/2;
+  if(sx<70)return ' ⬅️左だよ';
+  if(sx>800)return ' ➡️右だよ';
+  if(rel>=620)return ' ⬆️奥だよ';
+  return '';
+}
 function objectiveText(){
   if(typeof quest==='undefined'||!quest)return '👆 友達をタップしてね';
   if(quest.stage==='done')return '🏅 バッジゲット🩷';
   if(typeof player!=='undefined'&&player&&player.state==='talk')
-    return '👆 吹き出しをタップしてね';
-  if(quest.stage==='intro')return '👆 友達をタップしてね🩷';
-  if(rareGuiding())
-    return '✨ レアな'+rare.kind.name+'だよ！タップ👆';
+    return '👆 ココの返事をタップしてね🩷';
   var tgt=currentTarget();
+  var dir=targetDirection(tgt);
+  if(quest.stage==='intro')return '👆 友達をタップしてね🩷'+dir;
+  if(rareGuiding())
+    return '👆 レアな'+rare.kind.name+'をタップ✨'+dir;
   if(tgt&&tgt.kind==='task'){
     var gate=tgt.obj.gate;
-    return '👆 '+gate.theme.icon+gate.theme.name+' あと'+
-      (gate.need-gate.count)+'こで門が開くよ';
+    return '👆 つぎは '+gate.theme.name+'をタップ'+gate.theme.icon+
+      ' あと'+(gate.need-gate.count)+'こで門が開くよ'+dir;
   }
-  if(quest.stage==='seek')
-    return '👆 つぎは'+(quest.found+1)+'番🫧 あと'+(6-quest.found)+'つで伝説✨ 🌈'+badgeCount()+'/7色';
+  if(quest.stage==='seek'){
+    var b=currentBubble();
+    var what=CD().pattern==='twins'?'星が光る方をタップ⭐'
+      :CD().pattern==='double'?(b&&b.shellPopped?'中の紫をタップ💜':'二重の子をタップ💜')
+      :(b?b.name:'シャボン玉')+'をタップ🫧';
+    return '👆 つぎは '+what+' あと'+(6-quest.found)+'こ'+dir;
+  }
   if(quest.stage==='stars')
-    return '⭐ 星の波紋 '+quest.stars+'/3　踏むと伝説✨　🌈虹'+badgeCount()+'/7色';
-  if(quest.stage==='rainbow')return '🌈 虹色のシャボン玉をタップ👆';
+    return '👆 つぎは 光る星をタップ⭐ あと'+(starRipples.length-quest.stars)+'こ'+dir;
+  if(quest.stage==='rainbow')return '👆 虹色のシャボン玉をタップ🌈'+dir;
   if(quest.stage==='legend')
-    return '✨ 伝説をタップ👆 虹に'+CHAPTERS[CH].color+'が戻るよ🌈';
-  return '🫧 シャボン玉を6つ集めよう';
+    return '👆 伝説のシャボン玉をタップ✨'+dir;
+  return '👆 光るものをタップ🫧'+dir;
 }
 function updateObjective(){
   /* while a card covers the stage the card itself is the guide;
@@ -5836,22 +6162,30 @@ function updateObjective(){
   }
 }
 function coachLine(){
-  if(rareGuiding())return 'レアな子をタップ👆✨';
-  if(quest.stage==='intro')return '友達をタップしてね👆🩷';
   var tgt=currentTarget();
-  if(tgt&&tgt.kind==='task')
-    return tgt.obj.theme.icon+'をタップしてね👆';
+  var dir=targetDirection(tgt);
+  if(rareGuiding())return 'こっちだよ👆 レアな子をタップ✨'+dir;
+  if(quest.stage==='intro')return 'こっちだよ👆 友達をタップ🩷'+dir;
+  if(tgt&&tgt.kind==='task'){
+    var gate=tgt.obj.gate;
+    return 'こっちだよ👆 '+gate.theme.name+'をタップ'+gate.theme.icon+
+      ' あと'+(gate.need-gate.count)+'こ'+dir;
+  }
   if(quest.stage==='seek'){
     var b=currentBubble();
-    if(CD().pattern==='twins')return 'つぎはこれだよ👆 星が光る方だよ⭐';
+    if(CD().pattern==='twins')
+      return 'こっちだよ👆 星が光る方をタップ⭐ あと'+(6-quest.found)+'こ'+dir;
     if(CD().pattern==='double')
-      return b&&b.shellPopped?'つぎはこれだよ👆 中の紫だよ💜':'つぎはこれだよ👆 二重の子だよ💜';
-    return 'つぎはこれだよ👆 '+(quest.found+1)+'番だよ🫧';
+      return 'こっちだよ👆 '+(b&&b.shellPopped?'中の紫':'二重の子')+
+        'をタップ💜 あと'+(6-quest.found)+'こ'+dir;
+    return 'こっちだよ👆 '+(b?b.name:'シャボン玉')+
+      'をタップ🫧 あと'+(6-quest.found)+'こ'+dir;
   }
-  if(quest.stage==='stars')return '光る星をタップ👆⭐';
-  if(quest.stage==='rainbow')return '虹色をタップ👆🌈';
-  if(quest.stage==='legend')return '伝説をタップ👆✨';
-  return '光るものをタップ👆🫧';
+  if(quest.stage==='stars')
+    return 'こっちだよ👆 光る星をタップ⭐ あと'+(starRipples.length-quest.stars)+'こ'+dir;
+  if(quest.stage==='rainbow')return 'こっちだよ👆 虹色をタップ🌈'+dir;
+  if(quest.stage==='legend')return 'こっちだよ👆 伝説をタップ✨'+dir;
+  return 'こっちだよ👆 光るものをタップ🫧'+dir;
 }
 function coachIdle(){
   return !missionOpen&&typeof player!=='undefined'&&player&&
@@ -5864,18 +6198,16 @@ function updateCoach(){
   var now=performance.now();
   if(!coachIdle()){coachIdleSince=now;return;}
   if(!coachIdleSince)coachIdleSince=now;
-  /* standing still for a while means the way on is not obvious:
-     Moko says the one next action, then waits before repeating.
-     While the next bubble wears its marker the rings, number and
-     finger already say it, and her bubble would only cover them,
-     so she stays quiet then — she spoke when the marker moved. */
-  var tgt=currentTarget();
-  var markerOn=quest.stage==='seek'&&tgt&&
-    (tgt.kind==='bubble'||tgt.kind==='pair');
-  if(!markerOn&&now-coachIdleSince>8500&&now-lastCoachSayAt>13000&&
+  /* standing still for a few seconds means the way on is not
+     obvious, so Moko says the one next action — with its
+     direction — even while the next bubble wears its rings and
+     number, then waits before repeating. Chapter 1, where a
+     first-time player is still learning, she speaks sooner. */
+  var wait=CH===0?3600:4500;
+  if(now-coachIdleSince>wait&&now-lastCoachSayAt>9000&&
      speechState.mode!=='dialogue'){
     lastCoachSayAt=now;
-    say(coachLine(),{speaker:'moko',dur:3400,priority:true});
+    say(coachLine(),{speaker:'moko',dur:3800,priority:true,hint:true});
   }
 }
 /* the next-bubble marker: only the bubble to collect next wears
@@ -7578,62 +7910,55 @@ function drawPlayer(t){
   var rel=player.y-cam.d,u=unitAt(rel);
   var sx=projX(player.x,rel),sy=projY(rel);
   var dispW=258*u;
-  var hop=0,bob=0,squash=1,rot=0,sway=0;
-  var w=smoothstep01((player.speed-1)/16);
-  if(player.state==='celebrate'){
-    var cyc=(celebrateT/1.5)%1;
-    var env=smoothstep01(celebrateT/.3);
-    if(celebrateThen)env*=1-smoothstep01((celebrateT-1.05)/.45);
-    hop=(.5-.5*Math.cos(cyc*Math.PI*2))*17*u*MOTION;
-    squash=1-Math.cos(cyc*Math.PI*2)*.018*env*MOTION;
-    rot=Math.sin(cyc*Math.PI*2-.7)*.008*env*MOTION;
-    sway=Math.sin(cyc*Math.PI*2-1.05)*1.6*u*env*MOTION;
-  }else{
-    var talkW=clamp((player.breathAmp-.008)/.005,0,1);
-    var tapP=(t/7)%1;
-    var tapEnv=tapP<.45?(.5-.5*Math.cos(tapP/.45*Math.PI*2)):0;
-    var iSquash=1+Math.sin(player.breathPhase)*player.breathAmp*MOTION
-      -tapEnv*.004*(1-talkW)*MOTION;
-    var iRot=(Math.sin(player.swayPhase)*.007
-      +tapEnv*.005*(1-talkW)
-      +talkW*Math.sin(t*.7-.6)*.008)*MOTION;
-    var iSway=(Math.sin(player.swayPhase-.8)*1.7
-      +tapEnv*.9*(1-talkW)
-      +talkW*Math.sin(t*.7-1.2)*1.6)*u*MOTION;
-    var iBob=((.5+.5*Math.sin(player.breathPhase-Math.PI/2))*1.5
-      +talkW*(.5+.5*Math.sin(t*.7-.95))*1.1)*u*MOTION;
-    var amp=w*MOTION;
-    var step=player.phase*Math.PI*2;
-    var wBob=(.5-.5*Math.cos(step*2))*2.2*u*amp;
-    var wSquash=1-Math.cos(step*2-.55)*.011*amp
-      +Math.sin(player.breathPhase)*.004*MOTION;
-    /* gentle lean into sideways steering */
-    var wRot=(Math.sin(step-1.35)*.009+
-      clamp(player.vx,-CRUISE,CRUISE)/CRUISE*.035)*amp;
-    var wSway=Math.sin(step-1.05)*2*u*amp;
-    bob=iBob+(wBob-iBob)*w;
-    squash=iSquash+(wSquash-iSquash)*w;
-    rot=iRot+(wRot-iRot)*w;
-    sway=iSway+(wSway-iSway)*w;
+  /* the pose springs carry the whole performance — breath,
+     weight shift, steering lean, stride lag, look-arounds,
+     talk nods, anticipation crouches and landing settles.
+     The picture is never bobbed up and down as one piece:
+     the feet stay planted and the motion lives inside the
+     body, ears/cheeks/tail trailing, Moko undulating after.
+     Only a celebration hop actually leaves the ground. */
+  var celeb=player.state==='celebrate'?
+    celebratePose(celebrateT):null;
+  var lift=(celeb?celeb.lift:0)*u*MOTION;
+  var squash=1+(player.squash||0)+(celeb?celeb.squash*MOTION:0);
+  var walkAmp=player.walkAmp||0,talkW=player.talkW||0;
+  function warpFor(name,widthScale){
+    return{
+      lean:(player.lean||0)+(celeb?celeb.lean*MOTION:0),
+      topLag:(player.lag||0)*u,
+      tailLag:(player.lag||0)*1.3*u,
+      tailX:name==='back'?.42:.55,
+      mokoX:name==='back'?.55:.62,
+      mokoAmp:(2.1+walkAmp*3.6+talkW*2+(celeb?3.2:0))*u*MOTION,
+      mokoPhase:player.mokoPhase||0,
+      mokoBob:(Math.sin((player.mokoPhase||0)*.5)*1.7+
+        (player.lookEnv||0)*2.4)*u*MOTION,
+      mokoLag:(player.mokoLag||0)*u,
+      widthScale:widthScale
+    };
   }
-  /* being petted: a soft press squashes her down, then she springs
-     back with a jelly wobble that leans away from the fingertip */
-  var petAge=t-petFx.t0;
-  if(petAge>=0&&petAge<1.1){
-    var spring=Math.exp(-3.4*petAge)*Math.cos(petAge*15);
-    squash*=1-.085*spring*MOTION;
-    rot+=petFx.dir*.03*spring*MOTION;
-    sway+=petFx.dir*7*u*Math.exp(-3.4*petAge)*Math.sin(petAge*15)*MOTION;
-  }
-  var lift=hop+bob;
-  shadow(sx,sy+4*u,dispW*.36*(1-lift/(190*u+.001)),.21*(1-lift/(320*u+.001)));
+  shadow(sx,sy+4*u,
+    dispW*.36*(1-lift/(240*u+.001))*(1+(1-squash)*.7),
+    .21*(1-lift/(340*u+.001)));
   var feetY=sy+7*u-lift;
-  var e=smoothstep01(player.faceBlend);
-  /* the old facing stays fully solid underneath while the new one
-     fades in over it, so turning around never makes Coco and Moko
-     translucent */
-  if(e<1)drawVideoLayer(player.prevFacing,sx,feetY,dispW,1,squash,rot,sway);
-  if(e>0)drawVideoLayer(player.facing,sx,feetY,dispW,e,squash,rot,sway);
+  var sway=(player.lag||0)*.16*u;
+  var e=player.faceBlend;
+  if(e>=1){
+    drawVideoLayer(player.facing,sx,feetY,dispW,1,squash,0,sway,
+      warpFor(player.facing,1));
+  }else{
+    /* turning around is a turn, not a crossfade: she narrows
+       as she swings through side-on, the facing swaps at the
+       narrowest moment, then she widens back out — one Coco
+       and one Moko at every instant, never a ghost pair */
+    if(e<.5){
+      drawVideoLayer(player.prevFacing,sx,feetY,dispW,1,squash,0,sway,
+        warpFor(player.prevFacing,1-.42*smoothstep01(e/.5)));
+    }else{
+      drawVideoLayer(player.facing,sx,feetY,dispW,1,squash,0,sway,
+        warpFor(player.facing,.58+.42*smoothstep01((e-.5)/.5)));
+    }
+  }
   for(var i=0;i<bubbleLights.length;i++){
     var L=bubbleLights[i];
     var lrel=L.y-cam.d;
@@ -7650,15 +7975,28 @@ function drawFriend(t){
   var u=unitAt(rel);
   var sx=projX(friend.x,rel),sy=projY(rel);
   var dispW=232*u;
-  var hop=(.5-.5*Math.cos(friend.hopPhase))*friend.hopAmp*u;
-  var fTapP=(t/8)%1;
-  var fTap=fTapP<.4?(.5-.5*Math.cos(fTapP/.4*Math.PI*2)):0;
-  var squash=1+Math.sin(t*.45+1.3)*.007*MOTION-fTap*.004*MOTION-
-    Math.cos(friend.hopPhase)*.008*Math.min(1,friend.hopAmp/8);
-  var rot=(Math.sin(t*.2+2.1)*.006+fTap*.005)*MOTION;
-  var sway=(Math.sin(t*.2+1.2)*1.4+fTap*.9)*u*MOTION;
-  shadow(sx,sy+4*u,dispW*.37*(1-hop/(170*u+.001)),.19*(1-hop/(270*u+.001)));
-  drawVideoLayer('friend',sx,sy+7*u-hop,dispW,1,squash,rot,sway);
+  /* the friend waits and talks with the same body language:
+     breath through the body, weight drifting side to side,
+     ears and cheeks trailing a nod while she speaks, feet
+     planted — a hop only when the chapter is cleared, with
+     the crouch and landing squash shaped around it */
+  var hopP=friend.hopPhase;
+  var hop=(.5-.5*Math.cos(hopP))*friend.hopAmp*u;
+  var hopW=Math.min(1,friend.hopAmp/8);
+  var talkW=friend.talking?1:0;
+  var nod=talkW*(Math.sin(t*2.3)+.4*Math.sin(t*6.1+.5));
+  var squash=1+(Math.sin(t*.47+1.3)*.008+Math.sin(t*.83)*.003+
+    talkW*Math.max(0,nod)*.005)*MOTION
+    -Math.max(0,-Math.cos(hopP))*.02*hopW*MOTION
+    +Math.max(0,Math.sin(hopP))*.012*hopW*MOTION;
+  var lean=(Math.sin(t*.31+2.1)*.009+Math.sin(t*.53)*.005+
+    nod*.006)*MOTION;
+  var lag=(Math.sin(t*.53+1)*2.4+nod*1.9)*u*MOTION;
+  shadow(sx,sy+4*u,dispW*.37*(1-hop/(190*u+.001)),
+    .19*(1-hop/(290*u+.001)));
+  drawVideoLayer('friend',sx,sy+7*u-hop,dispW,1,squash,0,lag*.16,{
+    lean:lean,topLag:lag,tailLag:lag*1.15,tailX:.72,mokoX:2
+  });
 }
 function drawBubbleOrb(x,y,r,rgb,t,strength){
   var wob=1+Math.sin(t*1.0)*.018;
@@ -8353,10 +8691,13 @@ function drawParticles(){
 
 /* ---------- camera & wayfinding ---------- */
 function updateCamera(dt){
-  var targetD=player.y-260;
+  /* the camera looks a little way into where Coco is heading
+     and eases after her, so starts, turns and stops roll
+     through the world instead of jerking it */
+  var targetD=player.y-260+clamp(player.vy,-CRUISE,CRUISE)*.16;
   cam.d+=(targetD-cam.d)*(1-Math.exp(-dt*2.6));
   if(Math.abs(targetD-cam.d)<0.1)cam.d=targetD;
-  var targetX=player.x*0.55;
+  var targetX=player.x*0.55+clamp(player.vx,-CRUISE,CRUISE)*.1;
   cam.x+=(targetX-cam.x)*(1-Math.exp(-dt*2.2));
   var zi=0;
   for(var i=0;i<ZONE_AT.length;i++)if(player.y>=ZONE_AT[i])zi=i;
@@ -8462,22 +8803,24 @@ function drawWayfinding(t){
     iy=H-96+Math.sin(t*2.2)*5;arrow='▼';
   }else{
     ix=clamp(sxAhead,96,764);
-    iy=HORIZON+58+Math.sin(t*2.2)*5;arrow='▲';
+    iy=HORIZON+58+Math.sin(t*2.2)*5;
+    /* the arrow names the actual way: left, right, or ahead */
+    arrow=sxAhead<70?'◀':(sxAhead>800?'▶':'▲');
   }
-  indicator={x:ix,y:iy,r:38,target:tgt};
+  indicator={x:ix,y:iy,r:44,target:tgt};
   ctx.save();
   var iph=reduced?.45:((t*.85)%1);
-  ctx.beginPath();ctx.arc(ix,iy,38*(0.9+iph*.5),0,Math.PI*2);
+  ctx.beginPath();ctx.arc(ix,iy,44*(0.9+iph*.5),0,Math.PI*2);
   ctx.strokeStyle='rgba(232,106,156,'+(.7*(1-iph)+.15)+')';
-  ctx.lineWidth=4.6-2*iph;ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.92)';
+  ctx.lineWidth=5.2-2*iph;ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.94)';
   ctx.shadowColor='rgba(160,80,130,.35)';ctx.shadowBlur=14;
-  ctx.beginPath();ctx.arc(ix,iy,38,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(ix,iy,44,0,Math.PI*2);ctx.fill();
   ctx.shadowBlur=0;
-  drawBubbleOrb(ix,iy+(behind?-6:6),15,tgt.rgb,t);
+  drawBubbleOrb(ix,iy+(behind?-7:7),17,tgt.rgb,t);
   ctx.fillStyle='#c2437c';
-  ctx.font='800 20px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(arrow,ix,iy+(behind?17:-17));
+  ctx.font='900 25px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(arrow,ix,iy+(behind?20:-20));
   ctx.restore();
 }
 
@@ -8521,7 +8864,7 @@ function frame(ts){
   updateCamera(dt);
   updateSpeech();positionSpeech(t);
   updateFriend(dt);
-  syncVideos();
+  syncVideos(dt);
   updateBubbleLights(dt,t);
   updateAmbient(dt,t);
   updateParticles(dt);
